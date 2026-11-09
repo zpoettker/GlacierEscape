@@ -4,9 +4,12 @@ using UnityEngine;
 /// Grid of "frozen" values (1 = solid ice, 0 = melted). Rendered as a bilinear-filtered
 /// texture so melted edges look smooth. Collision uses the same grid (see IsSolid).
 /// </summary>
-[RequireComponent(typeof(SpriteRenderer))]
+[RequireComponent(typeof(MeshRenderer))]
 public class IceGrid : MonoBehaviour
 {
+    [Tooltip("Optional. Leave empty to auto-create a lit, alpha-cutout material.")]
+    public Material iceMaterial;
+
     [Header("Grid")]
     public int width = 160;
     public int height = 90;
@@ -47,10 +50,21 @@ public class IceGrid : MonoBehaviour
             wrapMode = TextureWrapMode.Clamp
         };
 
-        // One pixel per cell; pixelsPerUnit makes the sprite cover width*cellSize world units.
-        float ppu = 1f / cellSize;
-        var sprite = Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), ppu);
-        GetComponent<SpriteRenderer>().sprite = sprite;
+        // The ice is a Quad in the XY plane, scaled to cover the whole grid.
+        transform.localScale = new Vector3(width * cellSize, height * cellSize, 1f);
+
+        var mr = GetComponent<MeshRenderer>();
+        if (iceMaterial == null)
+        {
+            // Standard shader in Cutout mode: lit, and the bilinear alpha edge cuts off smoothly.
+            iceMaterial = new Material(Shader.Find("Standard"));
+            iceMaterial.SetFloat("_Mode", 1f);
+            iceMaterial.SetFloat("_Cutoff", 0.5f);
+            iceMaterial.EnableKeyword("_ALPHATEST_ON");
+            iceMaterial.renderQueue = 2450;
+        }
+        iceMaterial.mainTexture = tex;
+        mr.material = iceMaterial;
 
         dirty = true;
         Redraw();

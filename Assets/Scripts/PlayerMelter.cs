@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// WASD movement blocked by solid ice, plus a lantern that melts ice around the player.
@@ -12,7 +11,7 @@ public class PlayerMelter : MonoBehaviour
     public float bodyRadius = 0.25f;
 
     [Header("Lantern")]
-    public Light2D lanternLight;
+    public Light lanternLight;
     public float maxMeltRadius = 1.5f;
     public float meltStrength = 1.2f;
 
@@ -68,8 +67,9 @@ public class PlayerMelter : MonoBehaviour
         float r = CurrentRadius;
         lanternLight.enabled = r > 0f;
         // Slightly larger than the melt radius so the glow fades out past the melted edge.
-        lanternLight.pointLightOuterRadius = r * 1.8f + 0.01f;
-        lanternLight.pointLightInnerRadius = r * 0.3f;
+        // The light sits in front of the ice (toward the camera), so add that height to the range.
+        float height = Mathf.Abs(lanternLight.transform.localPosition.z);
+        lanternLight.range = r * 1.8f + height + 0.01f;
     }
 
     public void AddFuel(float amount)
