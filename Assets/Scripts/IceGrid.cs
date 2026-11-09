@@ -1,23 +1,21 @@
 using UnityEngine;
 
 /// <summary>
-/// Grid of "frozen" values (1 = solid ice, 0 = melted). Rendered as a bilinear-filtered
-/// texture so melted edges look smooth. Collision uses the same grid (see IsSolid).
+/// Grid of "frozen" values (1 = solid ice, 0 = melted) for the Ice quad in the Hierarchy.
+///
+/// Set the Ice object up in the editor: a Quad with Rotation (90, 0, 0), a Scale equal to
+/// the area it covers (e.g. 32 x 18 x 1), and a Cutout-mode material. The scale sets the
+/// cell size: cellSize = scale.x / width. At runtime this script only feeds that material a
+/// mask texture, so cells that melt become see-through and the floor shows underneath.
+/// The ice color comes from the material, not from this script.
 /// </summary>
 [RequireComponent(typeof(MeshRenderer))]
 public class IceGrid : MonoBehaviour
 {
-    [Tooltip("Optional. Leave empty to auto-create a lit, alpha-cutout material.")]
-    public Material iceMaterial;
-
     [Header("Grid")]
     public int width = 160;
     public int height = 90;
-    [Tooltip("World units per cell")]
-    public float cellSize = 0.2f;
 
-    [Header("Look")]
-    public Color iceColor = new Color(0.75f, 0.9f, 1f, 1f);
     [Tooltip("Cells below this value count as open floor")]
     [Range(0.05f, 0.95f)] public float solidThreshold = 0.5f;
 
@@ -27,11 +25,21 @@ public class IceGrid : MonoBehaviour
     Color32[] pixels;
     bool dirty;
 
-    // World-space position of the grid's bottom-left corner.
-    Vector2 Origin => (Vector2)transform.position - new Vector2(width, height) * cellSize * 0.5f;
+    /// <summary>World units per cell, taken from the Ice object's scale.</summary>
+    public float CellSize => transform.lossyScale.x / width;
+
+    // World-space (x, z) of the grid's bottom-left corner. Top-down: Y is up.
+    Vector2 Origin => new Vector2(transform.position.x, transform.position.z)
+                      - new Vector2(width, height) * CellSize * 0.5f;
 
     void Awake()
     {
+        // Warn if the quad's proportions don't match the grid (cells would be stretched).
+        float expectedY = CellSize * height;
+        if (Mathf.Abs(transform.lossyScale.y - expectedY) > 0.01f)
+            Debug.LogWarning($"Ice scale should be ({CellSize * width:0.##}, {expectedY:0.##}, 1) " +
+                             $"to match a {width}x{height} grid with square cells.", this);
+
         frozen = new float[width, height];
         hardness = new float[width, height];
         pixels = new Color32[width * height];
@@ -50,21 +58,8 @@ public class IceGrid : MonoBehaviour
             wrapMode = TextureWrapMode.Clamp
         };
 
-        // The ice is a Quad in the XY plane, scaled to cover the whole grid.
-        transform.localScale = new Vector3(width * cellSize, height * cellSize, 1f);
-
-        var mr = GetComponent<MeshRenderer>();
-        if (iceMaterial == null)
-        {
-            // Standard shader in Cutout mode: lit, and the bilinear alpha edge cuts off smoothly.
-            iceMaterial = new Material(Shader.Find("Standard"));
-            iceMaterial.SetFloat("_Mode", 1f);
-            iceMaterial.SetFloat("_Cutoff", 0.5f);
-            iceMaterial.EnableKeyword("_ALPHATEST_ON");
-            iceMaterial.renderQueue = 2450;
-        }
-        iceMaterial.mainTexture = tex;
-        mr.material = iceMaterial;
+        // renderer.material makes a runtime copy, so the saved material asset is not changed.
+        GetComponent<MeshRenderer>().material.mainTexture = tex;
 
         dirty = true;
         Redraw();
@@ -75,11 +70,12 @@ public class IceGrid : MonoBehaviour
         if (dirty) Redraw();
     }
 
-    /// <summary>Melt cells within radius of a world point. strength = heat per second.</summary>
+    /// <summary>Melt cells within radius of a ground point (x, z). strength = heat per second.</summary>
     public void Melt(Vector2 worldPos, float radius, float strength, float dt)
     {
-        Vector2 local = (worldPos - Origin) / cellSize;
-        float rCells = radius / cellSize;
+        float cell = CellSize;
+        Vector2 local = (worldPos - Origin) / cell;
+        float rCells = radius / cell;
         int minX = Mathf.Max(0, Mathf.FloorToInt(local.x - rCells));
         int maxX = Mathf.Min(width - 1, Mathf.CeilToInt(local.x + rCells));
         int minY = Mathf.Max(0, Mathf.FloorToInt(local.y - rCells));
@@ -99,10 +95,10 @@ public class IceGrid : MonoBehaviour
             }
     }
 
-    /// <summary>True if the world point is inside unmelted ice (or outside the grid).</summary>
+    /// <summary>True if the ground point (x, z) is inside unmelted ice (or outside the grid).</summary>
     public bool IsSolid(Vector2 worldPos)
     {
-        Vector2 local = (worldPos - Origin) / cellSize;
+        Vector2 local = (worldPos - Origin) / CellSize;
         int x = Mathf.FloorToInt(local.x);
         int y = Mathf.FloorToInt(local.y);
         if (x < 0 || y < 0 || x >= width || y >= height) return true; // map edge is a wall
@@ -111,14 +107,12 @@ public class IceGrid : MonoBehaviour
 
     void Redraw()
     {
+        // White pixels; the material's color tints them. Alpha is the ice mask.
         for (int x = 0; x < width; x++)
             for (int y = 0; y < height; y++)
             {
-                // Alpha follows frozen value; bilinear filtering softens the edge.
-                byte a = (byte)(Mathf.Clamp01(frozen[x, y] > solidThreshold ? 1f : 0f) * 255);
-                Color32 c = iceColor;
-                c.a = a;
-                pixels[y * width + x] = c;
+                byte a = frozen[x, y] > solidThreshold ? (byte)255 : (byte)0;
+                pixels[y * width + x] = new Color32(255, 255, 255, a);
             }
         tex.SetPixels32(pixels);
         tex.Apply();
