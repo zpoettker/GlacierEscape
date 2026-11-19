@@ -17,6 +17,10 @@ public class PlayerMelter : MonoBehaviour
     [Tooltip("Used only if no lantern disk is assigned")]
     public float fallbackRadius = 1.5f;
     public Light lanternLight;
+    [Tooltip("ON: the script sets the light's range from the melt radius (Light Bloom). OFF: you set Range on the Point Light yourself and the script leaves it alone.")]
+    public bool autoLightRange = true;
+    [Tooltip("Light reaches this many times the melt radius, so it blooms onto the ice past the disk edge")]
+    public float lightBloom = 1.6f;
     public float meltStrength = 1.2f;
 
     [Header("Fuel")]
@@ -74,12 +78,12 @@ public class PlayerMelter : MonoBehaviour
             lastOn = on;
         }
 
-        if (on && lanternLight != null)
+        if (on && lanternLight != null && autoLightRange)
         {
-            // End the light at the disk's edge. The light sits in front of the ice, so a point
+            // The light reaches past the disk's edge for a soft bloom. The light sits in front of the ice, so a point
             // at distance r on the ice is sqrt(r^2 + height^2) from the light.
             float height = Mathf.Abs(lanternLight.transform.position.y - ice.transform.position.y);
-            float r = CurrentRadius * 1.05f;
+            float r = CurrentRadius * lightBloom;
             lanternLight.range = Mathf.Sqrt(r * r + height * height);
         }
     }
