@@ -1,10 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// WASD movement blocked by solid ice, plus a lantern that melts ice around the player.
-/// The melt radius is the size of the "lantern disk" child object: resize the disk in the
-/// editor to change how far the lantern melts. The disk is hidden when fuel runs out.
-/// </summary>
 public class PlayerMelter : MonoBehaviour
 {
     public IceGrid ice;
@@ -34,7 +29,6 @@ public class PlayerMelter : MonoBehaviour
     public float FuelFraction => maxFuel > 0f ? fuel / maxFuel : 0f;
     public bool LanternOn => fuel > 0f;
 
-    /// <summary>Melt radius in world units: half the disk's world width. 0 when out of fuel.</summary>
     public float CurrentRadius
     {
         get
@@ -48,14 +42,16 @@ public class PlayerMelter : MonoBehaviour
 
     void Update()
     {
+        Shader.SetGlobalVector("_LanternWorldPos", transform.position);
+
+        Shader.SetGlobalFloat("_LanternOut", LanternOn ? 0f : 1f);
+
         if (ice == null) return;
 
-        // Top-down: W/S move along Z, A/D along X.
         Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         if (input.sqrMagnitude > 1f) input.Normalize();
         Vector2 step = input * moveSpeed * Time.deltaTime;
 
-        // Move per-axis so you slide along walls.
         TryMove(new Vector2(step.x, 0f));
         TryMove(new Vector2(0f, step.y));
 
@@ -80,8 +76,6 @@ public class PlayerMelter : MonoBehaviour
 
         if (on && lanternLight != null && autoLightRange)
         {
-            // The light reaches past the disk's edge for a soft bloom. The light sits in front of the ice, so a point
-            // at distance r on the ice is sqrt(r^2 + height^2) from the light.
             float height = Mathf.Abs(lanternLight.transform.position.y - ice.transform.position.y);
             float r = CurrentRadius * lightBloom;
             lanternLight.range = Mathf.Sqrt(r * r + height * height);
@@ -93,7 +87,6 @@ public class PlayerMelter : MonoBehaviour
         fuel = Mathf.Min(maxFuel, fuel + amount);
     }
 
-    // The ground position (x, z) of a world point.
     static Vector2 Ground(Vector3 p) => new Vector2(p.x, p.z);
 
     void TryMove(Vector2 delta)
@@ -104,7 +97,6 @@ public class PlayerMelter : MonoBehaviour
 
     bool Blocked(Vector2 p)
     {
-        // Sample the 4 sides + center of the body circle.
         return ice.IsSolid(p)
             || ice.IsSolid(p + Vector2.up * bodyRadius)
             || ice.IsSolid(p + Vector2.down * bodyRadius)
@@ -114,7 +106,6 @@ public class PlayerMelter : MonoBehaviour
 
     void OnDrawGizmos()
     {
-        // Shows the melt radius in the Scene view, even when not playing.
         float r = lanternDisk != null ? lanternDisk.lossyScale.x * 0.5f : fallbackRadius;
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, r);

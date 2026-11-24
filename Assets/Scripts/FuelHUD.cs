@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>Placeholder fuel bar drawn with OnGUI. Swap for real UI later.</summary>
 public class FuelHUD : MonoBehaviour
 {
     public PlayerMelter player;

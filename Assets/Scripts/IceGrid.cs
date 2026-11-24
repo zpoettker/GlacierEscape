@@ -1,14 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Grid of "frozen" values (1 = solid ice, 0 = melted) for the Ice quad in the Hierarchy.
-///
-/// Set the Ice object up in the editor: a Quad with Rotation (90, 0, 0), a Scale equal to
-/// the area it covers (e.g. 32 x 18 x 1), and a Cutout-mode material. The scale sets the
-/// cell size: cellSize = scale.x / width. At runtime this script only feeds that material a
-/// mask texture, so cells that melt become see-through and the floor shows underneath.
-/// The ice color comes from the material, not from this script.
-/// </summary>
 [RequireComponent(typeof(MeshRenderer))]
 public class IceGrid : MonoBehaviour
 {
@@ -19,8 +10,13 @@ public class IceGrid : MonoBehaviour
     [Tooltip("Cells below this value count as open floor")]
     [Range(0.05f, 0.95f)] public float solidThreshold = 0.5f;
 
-    [Tooltip("How fast the very edge of the lantern radius melts, as a fraction of the center's speed. 0 = edge barely melts, 1 = same speed everywhere.")]
-    [Range(0f, 1f)] public float edgeMelt = 0.6f;
+    [Tooltip("Pause before the first layer melts, in seconds, after ice comes into range. 0 = melts right away.")]
+    public float firstLayerDelay = 0.3f;
+    [Tooltip("Seconds between layers. Each tick, one layer of cells (one cell thick) melts away, starting with the ice nearest the player. Bigger = slower. The first layer waits for First Layer Delay.")]
+    public float secondsPerLayer = 0.15f;
+
+    [Tooltip("OFF: hard, blocky grid cells (easy to see what is melting). ON: smooth, rounded edges.")]
+    public bool smoothEdges = false;
 
     [Header("Starting Clearing")]
     [Tooltip("Empty object in the Hierarchy. Its position is the center of an ice-free opening at the start, and its X scale is the opening's diameter.")]
@@ -32,16 +28,13 @@ public class IceGrid : MonoBehaviour
     Color32[] pixels;
     bool dirty;
 
-    /// <summary>World units per cell, taken from the Ice object's scale.</summary>
     public float CellSize => transform.lossyScale.x / width;
 
-    // World-space (x, z) of the grid's bottom-left corner. Top-down: Y is up.
     Vector2 Origin => new Vector2(transform.position.x, transform.position.z)
                       - new Vector2(width, height) * CellSize * 0.5f;
 
     void Awake()
     {
-        // Warn if the quad's proportions don't match the grid (cells would be stretched).
         float expectedY = CellSize * height;
         if (Mathf.Abs(transform.lossyScale.y - expectedY) > 0.01f)
             Debug.LogWarning($"Ice scale should be ({CellSize * width:0.##}, {expectedY:0.##}, 1) " +
@@ -55,7 +48,7 @@ public class IceGrid : MonoBehaviour
             for (int y = 0; y < height; y++)
             {
                 frozen[x, y] = 1f;
-                // Deeper (lower y) ice is harder. Replace with real level data later.
+
                 hardness[x, y] = Mathf.Lerp(1f, 3f, 1f - (float)y / height);
             }
 
@@ -65,12 +58,13 @@ public class IceGrid : MonoBehaviour
 
         tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
         {
-            filterMode = FilterMode.Bilinear,
+            filterMode = smoothEdges ? FilterMode.Bilinear : FilterMode.Point,
             wrapMode = TextureWrapMode.Clamp
         };
 
-        // renderer.material makes a runtime copy, so the saved material asset is not changed.
-        GetComponent<MeshRenderer>().material.mainTexture = tex;
+        var mat = GetComponent<MeshRenderer>().material;
+        mat.mainTexture = tex;
+        if (mat.HasProperty("_Threshold")) mat.SetFloat("_Threshold", solidThreshold);
 
         dirty = true;
         Redraw();
@@ -81,42 +75,66 @@ public class IceGrid : MonoBehaviour
         if (dirty) Redraw();
     }
 
-    /// <summary>Melt cells within radius of a ground point (x, z). strength = heat per second.</summary>
+    float layerTimer;
+
     public void Melt(Vector2 worldPos, float radius, float strength, float dt)
     {
         float cell = CellSize;
         Vector2 local = (worldPos - Origin) / cell;
         float rCells = radius / cell;
-        int minX = Mathf.Max(0, Mathf.FloorToInt(local.x - rCells));
-        int maxX = Mathf.Min(width - 1, Mathf.CeilToInt(local.x + rCells));
-        int minY = Mathf.Max(0, Mathf.FloorToInt(local.y - rCells));
-        int maxY = Mathf.Min(height - 1, Mathf.CeilToInt(local.y + rCells));
+        int minX = Mathf.Max(0, Mathf.FloorToInt(local.x - rCells - 1f));
+        int maxX = Mathf.Min(width - 1, Mathf.CeilToInt(local.x + rCells + 1f));
+        int minY = Mathf.Max(0, Mathf.FloorToInt(local.y - rCells - 1f));
+        int maxY = Mathf.Min(height - 1, Mathf.CeilToInt(local.y + rCells + 1f));
 
+        float nearest = float.PositiveInfinity;
         for (int x = minX; x <= maxX; x++)
             for (int y = minY; y <= maxY; y++)
             {
-                if (frozen[x, y] <= 0f) continue;
                 float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), local);
-                if (d > rCells) continue;
+                if (d >= rCells + 0.5f) continue;
+                if (frozen[x, y] > FloorValue(d, rCells) + 0.001f) nearest = Mathf.Min(nearest, d);
+            }
 
-                float falloff = Mathf.Lerp(edgeMelt, 1f, 1f - d / rCells); // center melts fastest
-                float melt = strength * falloff * dt / hardness[x, y];
-                frozen[x, y] = Mathf.Max(0f, frozen[x, y] - melt);
+        if (float.IsPositiveInfinity(nearest))
+        {
+            layerTimer = secondsPerLayer - firstLayerDelay;
+            return;
+        }
+
+        layerTimer += dt;
+        if (layerTimer < secondsPerLayer) return;
+        layerTimer = 0f;
+
+        float layerEdge = nearest + 1f;
+        for (int x = minX; x <= maxX; x++)
+            for (int y = minY; y <= maxY; y++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), local);
+                if (d > layerEdge || d >= rCells + 0.5f) continue;
+
+                float floor = FloorValue(d, rCells);
+                if (frozen[x, y] <= floor) continue;
+
+                frozen[x, y] = floor;
                 dirty = true;
             }
     }
 
-    /// <summary>True if the ground point (x, z) is inside unmelted ice (or outside the grid).</summary>
+    static float FloorValue(float distCells, float rCells)
+    {
+        return Mathf.Clamp01(distCells - rCells + 0.5f);
+    }
+
     public bool IsSolid(Vector2 worldPos)
     {
         Vector2 local = (worldPos - Origin) / CellSize;
         int x = Mathf.FloorToInt(local.x);
         int y = Mathf.FloorToInt(local.y);
-        if (x < 0 || y < 0 || x >= width || y >= height) return true; // map edge is a wall
+        if (x < 0 || y < 0 || x >= width || y >= height) return true;
         return frozen[x, y] > solidThreshold;
     }
 
-    /// <summary>Instantly melt every cell whose center is within radius of a ground point (x, z).</summary>
     void ClearCircle(Vector2 center, float radius)
     {
         float cell = CellSize;
@@ -125,11 +143,14 @@ public class IceGrid : MonoBehaviour
             for (int y = 0; y < height; y++)
             {
                 Vector2 cellCenter = origin + new Vector2(x + 0.5f, y + 0.5f) * cell;
-                if (Vector2.Distance(cellCenter, center) <= radius) frozen[x, y] = 0f;
+
+                float d = Vector2.Distance(cellCenter, center);
+                float v = smoothEdges ? Mathf.Clamp01((d - radius) / cell + 0.5f)
+                                      : (d <= radius ? 0f : 1f);
+                frozen[x, y] = Mathf.Min(frozen[x, y], v);
             }
     }
 
-    // Draws the clearing as a cyan circle in the Scene view so you can size and place it.
     void OnDrawGizmos()
     {
         if (startClearing == null) return;
@@ -148,11 +169,12 @@ public class IceGrid : MonoBehaviour
 
     void Redraw()
     {
-        // White pixels; the material's color tints them. Alpha is the ice mask.
         for (int x = 0; x < width; x++)
             for (int y = 0; y < height; y++)
             {
-                byte a = frozen[x, y] > solidThreshold ? (byte)255 : (byte)0;
+                byte a = smoothEdges
+                    ? (byte)Mathf.RoundToInt(Mathf.Clamp01(frozen[x, y]) * 255f)
+                    : (frozen[x, y] > solidThreshold ? (byte)255 : (byte)0);
                 pixels[y * width + x] = new Color32(255, 255, 255, a);
             }
         tex.SetPixels32(pixels);

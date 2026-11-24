@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Mat_Floor
-  m_Shader: {fileID: 46, guid: 0000000000000000f000000000000000, type: 0}
+  m_Shader: {fileID: 4800000, guid: 2b94acc336c9941749e3f6937d72ad77, type: 3}
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
@@ -69,12 +69,15 @@ Material:
     - _Mode: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.02
+    - _Radius: 8
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _UVSec: 0
     - _ZWrite: 1
     m_Colors:
-    - _Color: {r: 0.68235296, g: 0.87058824, b: 0.8862745, a: 1}
+    - _CenterColor: {r: 0.16469997, g: 0.18819997, b: 0.43919998, a: 1}
+    - _Color: {r: 0.14901961, g: 0.17254902, b: 0.23529412, a: 1}
+    - _EdgeColor: {r: 0.10589997, g: 0.12159998, b: 0.27059996, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
