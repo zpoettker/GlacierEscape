@@ -156,7 +156,9 @@ MonoBehaviour:
   width: 160
   height: 90
   solidThreshold: 0.5
-  edgeMelt: 0.6
+  firstLayerDelay: 1
+  secondsPerLayer: 0.35
+  smoothEdges: 1
   startClearing: {fileID: 306314025}
 --- !u!23 &2294046
 MeshRenderer:
@@ -636,7 +638,7 @@ MonoBehaviour:
   lanternLight: {fileID: 0}
   autoLightRange: 0
   lightBloom: 2.5
-  meltStrength: 1.2
+  meltStrength: 0.25
   maxFuel: 100
   fuel: 100
   idleBurn: 0.5

@@ -69,15 +69,16 @@ Material:
     - _Mode: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.02
-    - _Radius: 8
+    - _Radius: 6
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _UVSec: 0
     - _ZWrite: 1
     m_Colors:
-    - _CenterColor: {r: 0.16469997, g: 0.18819997, b: 0.43919998, a: 1}
+    - _CenterColor: {r: 0.16469994, g: 0.18819994, b: 0.43919995, a: 1}
     - _Color: {r: 0.14901961, g: 0.17254902, b: 0.23529412, a: 1}
-    - _EdgeColor: {r: 0.10589997, g: 0.12159998, b: 0.27059996, a: 1}
+    - _EdgeColor: {r: 0.027233882, g: 0.05474544, b: 0.11320752, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _OutColor: {r: 0.02745098, g: 0.05490196, b: 0.11372549, a: 1}
   m_BuildTextureStacks: []
