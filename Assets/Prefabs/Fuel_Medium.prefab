@@ -99,4 +99,4 @@ MonoBehaviour:
   ice: {fileID: 0}
   ghostMaterial: {fileID: 2100000, guid: 88f6feb2eb02a4af891dcb9ebcf0a9bd, type: 2}
   ghostPadding: 1.8
-  fuelAmount: 50
+  fuelAmount: 40
