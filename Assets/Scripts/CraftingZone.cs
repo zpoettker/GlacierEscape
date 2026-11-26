@@ -30,11 +30,13 @@ public class CraftingZone : MonoBehaviour
     public string ReadyName { get; private set; }
 
     Recipe ready;
+    PlayerSpeech speech;
     readonly List<Item> nearby = new List<Item>();
 
     void Start()
     {
         if (player == null) player = FindObjectOfType<PlayerMelter>();
+        if (player != null) speech = player.GetComponent<PlayerSpeech>();
     }
 
     void Update()
@@ -103,6 +105,7 @@ public class CraftingZone : MonoBehaviour
         }
 
         Instantiate(recipe.result, new Vector3(spawn.x, y, spawn.z), recipe.result.transform.rotation);
+        if (speech != null) speech.SayCrafted();
     }
 
     static float Distance(Vector3 a, Vector3 b)

@@ -6,6 +6,8 @@ public class IceGrid : MonoBehaviour
     [Header("Grid")]
     public int width = 160;
     public int height = 90;
+    [Tooltip("Radius of the circular map in world units, from this object's position. Ice outside the circle can't be melted or walked into.")]
+    public float mapRadius = 27f;
 
     [Tooltip("Cells below this value count as open floor")]
     [Range(0.05f, 0.95f)] public float solidThreshold = 0.5f;
@@ -14,6 +16,9 @@ public class IceGrid : MonoBehaviour
     public float firstLayerDelay = 0.3f;
     [Tooltip("Seconds between layers. Each tick, one layer of cells (one cell thick) melts away, starting with the ice nearest the player. Bigger = slower. The first layer waits for First Layer Delay.")]
     public float secondsPerLayer = 0.15f;
+
+    [Tooltip("Loose pieces of ice smaller than this many cells, cut off from the rest of the ice, melt away on their own. 0 turns this off.")]
+    public int smallPieceCells = 20;
 
     [Tooltip("OFF: hard, blocky grid cells (easy to see what is melting). ON: smooth, rounded edges.")]
     public bool smoothEdges = false;
@@ -24,11 +29,23 @@ public class IceGrid : MonoBehaviour
 
     float[,] frozen;
     float[,] hardness;
+    bool[,] inMapCell;
     Texture2D tex;
     Color32[] pixels;
     bool dirty;
 
     public float CellSize => transform.lossyScale.x / width;
+
+    public Vector2 MapCenter => new Vector2(transform.position.x, transform.position.z);
+
+    public float MapRadius => Mathf.Min(mapRadius, Mathf.Min(width, height) * CellSize * 0.5f);
+
+    public bool InsideMap(Vector2 point) => (point - MapCenter).sqrMagnitude <= MapRadius * MapRadius;
+
+    bool CellInMap(int x, int y)
+    {
+        return inMapCell[x, y];
+    }
 
     public Rect GroundRect => new Rect(Origin, new Vector2(width, height) * CellSize);
 
@@ -44,19 +61,21 @@ public class IceGrid : MonoBehaviour
 
         frozen = new float[width, height];
         hardness = new float[width, height];
+        inMapCell = new bool[width, height];
         pixels = new Color32[width * height];
 
         for (int x = 0; x < width; x++)
             for (int y = 0; y < height; y++)
             {
                 frozen[x, y] = 1f;
+                inMapCell[x, y] = InsideMap(Origin + new Vector2(x + 0.5f, y + 0.5f) * CellSize);
 
                 hardness[x, y] = Mathf.Lerp(1f, 3f, 1f - (float)y / height);
             }
 
-        if (startClearing != null)
-            ClearCircle(new Vector2(startClearing.position.x, startClearing.position.z),
-                        startClearing.lossyScale.x * 0.5f);
+        Shader.SetGlobalVector("_MapInfo", new Vector4(MapCenter.x, MapCenter.y, MapRadius - CellSize * 0.5f, width * CellSize));
+
+        if (startClearing != null) ClearAround(startClearing);
 
         tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
         {
@@ -67,6 +86,11 @@ public class IceGrid : MonoBehaviour
         var mat = GetComponent<MeshRenderer>().material;
         mat.mainTexture = tex;
         if (mat.HasProperty("_Threshold")) mat.SetFloat("_Threshold", solidThreshold);
+        if (mat.HasProperty("_ColorA") && mat.HasProperty("_ColorB"))
+        {
+            Shader.SetGlobalColor("_WallColorA", mat.GetColor("_ColorA"));
+            Shader.SetGlobalColor("_WallColorB", mat.GetColor("_ColorB"));
+        }
 
         dirty = true;
         Redraw();
@@ -94,7 +118,7 @@ public class IceGrid : MonoBehaviour
             for (int y = minY; y <= maxY; y++)
             {
                 float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), local);
-                if (d >= rCells + 0.5f) continue;
+                if (d >= rCells + 0.5f || !CellInMap(x, y)) continue;
                 if (frozen[x, y] > FloorValue(d, rCells) + 0.001f) nearest = Mathf.Min(nearest, d);
             }
 
@@ -113,7 +137,7 @@ public class IceGrid : MonoBehaviour
             for (int y = minY; y <= maxY; y++)
             {
                 float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), local);
-                if (d > layerEdge || d >= rCells + 0.5f) continue;
+                if (d > layerEdge || d >= rCells + 0.5f || !CellInMap(x, y)) continue;
 
                 float floor = FloorValue(d, rCells);
                 if (frozen[x, y] <= floor) continue;
@@ -121,6 +145,8 @@ public class IceGrid : MonoBehaviour
                 frozen[x, y] = floor;
                 dirty = true;
             }
+
+        RemoveSmallPieces(minX, maxX, minY, maxY);
     }
 
     static float FloorValue(float distCells, float rCells)
@@ -138,23 +164,93 @@ public class IceGrid : MonoBehaviour
         int minY = Mathf.Max(0, Mathf.FloorToInt(local.y - rCells));
         int maxY = Mathf.Min(height - 1, Mathf.CeilToInt(local.y + rCells));
 
+        bool changed = false;
         for (int x = minX; x <= maxX; x++)
             for (int y = minY; y <= maxY; y++)
             {
                 float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), local);
-                if (d > rCells || frozen[x, y] <= 0f) continue;
+                if (d > rCells || frozen[x, y] <= 0f || !CellInMap(x, y)) continue;
                 frozen[x, y] = 0f;
+                dirty = true;
+                changed = true;
+            }
+
+        if (changed) RemoveSmallPieces(minX, maxX, minY, maxY);
+    }
+
+    void RemoveSmallPieces(int minX, int maxX, int minY, int maxY)
+    {
+        if (smallPieceCells <= 0) return;
+
+        const int margin = 8;
+        minX = Mathf.Max(0, minX - margin);
+        minY = Mathf.Max(0, minY - margin);
+        maxX = Mathf.Min(width - 1, maxX + margin);
+        maxY = Mathf.Min(height - 1, maxY + margin);
+
+        int w = maxX - minX + 1;
+        int h = maxY - minY + 1;
+        var visited = new bool[w * h];
+        var piece = new System.Collections.Generic.List<int>();
+        var pending = new System.Collections.Generic.Stack<int>();
+
+        for (int sx = minX; sx <= maxX; sx++)
+            for (int sy = minY; sy <= maxY; sy++)
+            {
+                int start = (sx - minX) * h + (sy - minY);
+                if (visited[start] || frozen[sx, sy] <= solidThreshold) continue;
+
+                piece.Clear();
+                bool connected = false;
+                visited[start] = true;
+                pending.Push(start);
+
+                while (pending.Count > 0)
+                {
+                    int index = pending.Pop();
+                    int x = minX + index / h;
+                    int y = minY + index % h;
+                    piece.Add(index);
+
+                    if (x == minX || x == maxX || y == minY || y == maxY || !CellInMap(x, y)) connected = true;
+
+                    TryVisit(x + 1, y, minX, maxX, minY, maxY, h, visited, pending);
+                    TryVisit(x - 1, y, minX, maxX, minY, maxY, h, visited, pending);
+                    TryVisit(x, y + 1, minX, maxX, minY, maxY, h, visited, pending);
+                    TryVisit(x, y - 1, minX, maxX, minY, maxY, h, visited, pending);
+                }
+
+                if (connected || piece.Count > smallPieceCells) continue;
+
+                foreach (int index in piece) frozen[minX + index / h, minY + index % h] = 0f;
                 dirty = true;
             }
     }
 
+    void TryVisit(int x, int y, int minX, int maxX, int minY, int maxY, int h,
+                  bool[] visited, System.Collections.Generic.Stack<int> pending)
+    {
+        if (x < minX || x > maxX || y < minY || y > maxY) return;
+        int index = (x - minX) * h + (y - minY);
+        if (visited[index] || frozen[x, y] <= solidThreshold) return;
+        visited[index] = true;
+        pending.Push(index);
+    }
+
     public bool IsSolid(Vector2 worldPos)
     {
+        if (!InsideMap(worldPos)) return true;
+
         Vector2 local = (worldPos - Origin) / CellSize;
         int x = Mathf.FloorToInt(local.x);
         int y = Mathf.FloorToInt(local.y);
         if (x < 0 || y < 0 || x >= width || y >= height) return true;
         return frozen[x, y] > solidThreshold;
+    }
+
+    void ClearAround(Transform clearing)
+    {
+        ClearCircle(new Vector2(clearing.position.x, clearing.position.z), clearing.lossyScale.x * 0.5f);
     }
 
     void ClearCircle(Vector2 center, float radius)
@@ -175,15 +271,21 @@ public class IceGrid : MonoBehaviour
 
     void OnDrawGizmos()
     {
+        Gizmos.color = Color.white;
+        DrawCircle(new Vector3(transform.position.x, transform.position.y, transform.position.z), MapRadius);
+
         if (startClearing == null) return;
         Gizmos.color = Color.cyan;
-        Vector3 c = startClearing.position;
-        float r = startClearing.lossyScale.x * 0.5f;
-        Vector3 prev = c + new Vector3(r, 0f, 0f);
-        for (int i = 1; i <= 64; i++)
+        DrawCircle(startClearing.position, startClearing.lossyScale.x * 0.5f);
+    }
+
+    static void DrawCircle(Vector3 center, float radius)
+    {
+        Vector3 prev = center + new Vector3(radius, 0f, 0f);
+        for (int i = 1; i <= 96; i++)
         {
-            float a = i / 64f * Mathf.PI * 2f;
-            Vector3 next = c + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+            float a = i / 96f * Mathf.PI * 2f;
+            Vector3 next = center + new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
             Gizmos.DrawLine(prev, next);
             prev = next;
         }
@@ -197,6 +299,7 @@ public class IceGrid : MonoBehaviour
                 byte a = smoothEdges
                     ? (byte)Mathf.RoundToInt(Mathf.Clamp01(frozen[x, y]) * 255f)
                     : (frozen[x, y] > solidThreshold ? (byte)255 : (byte)0);
+                if (!inMapCell[x, y]) a = 0;
                 pixels[y * width + x] = new Color32(255, 255, 255, a);
             }
         tex.SetPixels32(pixels);

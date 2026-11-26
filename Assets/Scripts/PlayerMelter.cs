@@ -17,6 +17,8 @@ public class PlayerMelter : MonoBehaviour
     [Tooltip("Light reaches this many times the melt radius, so it blooms onto the ice past the disk edge")]
     public float lightBloom = 1.6f;
     public float meltStrength = 1.2f;
+    [Tooltip("Draw order of the lantern glow. Keep it above the light pool and exit glows (2800) and below the ice (2900).")]
+    public int glowRenderQueue = 2810;
 
     [Header("Fuel")]
     public float maxFuel = 100f;
@@ -52,10 +54,19 @@ public class PlayerMelter : MonoBehaviour
     bool lastOn = true;
     Vector3 baseDiskScale = Vector3.one;
     float baseSecondsPerLayer;
+    PlayerSpeech speech;
+    bool lowFuelSaid;
+    bool outOfFuelSaid;
 
     void Start()
     {
-        if (lanternDisk != null) baseDiskScale = lanternDisk.localScale;
+        speech = GetComponent<PlayerSpeech>();
+        if (lanternDisk != null)
+        {
+            baseDiskScale = lanternDisk.localScale;
+            Renderer glow = lanternDisk.GetComponent<Renderer>();
+            if (glow != null) glow.material.renderQueue = glowRenderQueue;
+        }
         if (ice != null) baseSecondsPerLayer = ice.secondsPerLayer;
     }
 
@@ -81,7 +92,28 @@ public class PlayerMelter : MonoBehaviour
             fuel = Mathf.Max(0f, fuel - burn * Time.deltaTime);
         }
 
+        ReactToFuel();
         UpdateLantern();
+    }
+
+    void ReactToFuel()
+    {
+        if (speech == null) return;
+
+        float fraction = FuelFraction;
+        if (LanternOn && fraction <= speech.lowFuelFraction && !lowFuelSaid)
+        {
+            lowFuelSaid = true;
+            speech.SayLowFuel();
+        }
+        if (fraction > speech.lowFuelFraction * 1.5f) lowFuelSaid = false;
+
+        if (!LanternOn && !outOfFuelSaid)
+        {
+            outOfFuelSaid = true;
+            speech.SayOutOfFuel();
+        }
+        if (LanternOn) outOfFuelSaid = false;
     }
 
     void UpdateLantern()

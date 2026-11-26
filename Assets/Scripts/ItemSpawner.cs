@@ -64,6 +64,7 @@ public class ItemSpawner : MonoBehaviour
             spot = new Vector2(Random.Range(area.xMin, area.xMax), Random.Range(area.yMin, area.yMax));
 
             if (!ice.IsSolid(spot)) continue;
+            if (Vector2.Distance(spot, ice.MapCenter) > ice.MapRadius - edgeMargin) continue;
             if (TooCloseToStart(spot)) continue;
             if (TooCloseToOthers(spot, placed)) continue;
             return true;

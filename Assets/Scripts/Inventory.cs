@@ -13,10 +13,12 @@ public class Inventory : MonoBehaviour
     public bool HasSpace => FirstEmpty() >= 0;
 
     PlayerMelter player;
+    PlayerSpeech speech;
 
     void Awake()
     {
         player = GetComponent<PlayerMelter>();
+        speech = GetComponent<PlayerSpeech>();
         Slots = new Item[slotCount];
     }
 
@@ -67,8 +69,13 @@ public class Inventory : MonoBehaviour
     {
         if (Nearby == null) return;
         int slot = FirstEmpty();
-        if (slot < 0) return;
+        if (slot < 0)
+        {
+            if (speech != null) speech.SayHandsFull();
+            return;
+        }
 
+        if (speech != null) speech.SayPickup(Nearby);
         Slots[slot] = Nearby;
         Selected = slot;
         Nearby.gameObject.SetActive(false);
@@ -79,8 +86,13 @@ public class Inventory : MonoBehaviour
     {
         Item item = Slots[Selected];
         if (item == null) return;
-        if (!item.Use(player)) return;
+        if (!item.Use(player))
+        {
+            if (speech != null) speech.SayCannotUse();
+            return;
+        }
 
+        if (speech != null) speech.SayUsed(item);
         Slots[Selected] = null;
         Destroy(item.gameObject);
     }
@@ -96,5 +108,6 @@ public class Inventory : MonoBehaviour
         p.z = transform.position.z;
         item.transform.position = p;
         item.gameObject.SetActive(true);
+        if (speech != null) speech.SayDropped();
     }
 }

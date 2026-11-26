@@ -1,0 +1,194 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class GameTimer : MonoBehaviour
+{
+    [Tooltip("How long the player has, in seconds. 600 = 10 minutes.")]
+    public float startSeconds = 600f;
+    public bool startAutomatically = true;
+    [Tooltip("The clock turns red, and the player comments once, when this many seconds are left")]
+    public float warningSeconds = 60f;
+    public float referenceHeight = 540f;
+
+    public float Remaining { get; private set; }
+    public bool Running { get; private set; }
+    public bool Lost { get; private set; }
+    public bool Won { get; private set; }
+
+    PlayerSpeech speech;
+    bool warned;
+    Texture2D buttonNormal;
+    Texture2D buttonHover;
+    Texture2D buttonActive;
+
+    void Awake()
+    {
+        Time.timeScale = 1f;
+        Remaining = startSeconds;
+        Running = startAutomatically;
+    }
+
+    void Start()
+    {
+        speech = FindObjectOfType<PlayerSpeech>();
+    }
+
+    void Update()
+    {
+        if (Lost || Won) return;
+        if (!Running) return;
+
+        Remaining = Mathf.Max(0f, Remaining - Time.deltaTime);
+
+        if (!warned && Remaining <= warningSeconds)
+        {
+            warned = true;
+            if (speech != null) speech.SayTimeLow();
+        }
+
+        if (Remaining <= 0f) Lose();
+    }
+
+    public void Begin()
+    {
+        Running = true;
+    }
+
+    public void Stop()
+    {
+        Running = false;
+    }
+
+    void Lose()
+    {
+        Lost = true;
+        EndRun();
+    }
+
+    public void Win()
+    {
+        if (Lost || Won) return;
+        Won = true;
+        EndRun();
+    }
+
+    void EndRun()
+    {
+        Running = false;
+
+        DisableIfFound<PlayerMelter>();
+        DisableIfFound<Pickaxe>();
+        DisableIfFound<Inventory>();
+        Time.timeScale = 0f;
+    }
+
+    static void DisableIfFound<T>() where T : MonoBehaviour
+    {
+        T found = FindObjectOfType<T>();
+        if (found != null) found.enabled = false;
+    }
+
+    void Restart()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    void OnGUI()
+    {
+        float scale = Screen.height / referenceHeight;
+        float width = Screen.width / scale;
+        float height = referenceHeight;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+
+        DrawClock(width);
+        if (Lost)
+            DrawEndScreen(width, height, "You froze.", "The cold got to you before you found a way out.", "Try again");
+        if (Won)
+        {
+            int left = Mathf.CeilToInt(Remaining);
+            string time = (left / 60) + ":" + (left % 60).ToString("00");
+            DrawEndScreen(width, height, "You escaped!", "You made it to the surface with " + time + " to spare.", "Play again");
+        }
+
+        GUI.matrix = Matrix4x4.identity;
+    }
+
+    void DrawClock(float width)
+    {
+        int seconds = Mathf.CeilToInt(Remaining);
+        string text = (seconds / 60) + ":" + (seconds % 60).ToString("00");
+
+        bool warning = Remaining <= warningSeconds;
+
+        Rect pill = new Rect(width * 0.5f - 60f, 16f, 120f, 36f);
+        GUI.color = new Color(0.04f, 0.05f, 0.14f, 0.7f);
+        GUI.DrawTexture(pill, Texture2D.whiteTexture);
+
+        GUIStyle style = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = false,
+            clipping = TextClipping.Overflow,
+            fontSize = 24,
+            fontStyle = FontStyle.Bold
+        };
+        style.normal.textColor = warning ? new Color(1f, 0.4f, 0.35f, 1f) : Color.white;
+
+        GUI.color = Color.white;
+        GUI.Label(pill, text, style);
+    }
+
+    void DrawEndScreen(float width, float height, string heading, string message, string buttonLabel)
+    {
+        GUI.color = new Color(0.02f, 0.03f, 0.1f, 0.85f);
+        GUI.DrawTexture(new Rect(0f, 0f, width, height), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+
+        GUIStyle title = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = false,
+            clipping = TextClipping.Overflow,
+            fontSize = 44,
+            fontStyle = FontStyle.Bold
+        };
+        title.normal.textColor = new Color(0.78f, 0.86f, 1f, 1f);
+        GUI.Label(new Rect(0f, height * 0.5f - 90f, width, 60f), heading, title);
+
+        GUIStyle subtitle = new GUIStyle(title) { fontSize = 18, fontStyle = FontStyle.Normal };
+        subtitle.normal.textColor = new Color(1f, 1f, 1f, 0.8f);
+        GUI.Label(new Rect(0f, height * 0.5f - 30f, width, 30f), message, subtitle);
+
+        if (buttonNormal == null)
+        {
+            buttonNormal = Solid(new Color(0.18f, 0.44f, 0.84f, 1f));
+            buttonHover = Solid(new Color(0.29f, 0.53f, 0.93f, 1f));
+            buttonActive = Solid(new Color(0.14f, 0.34f, 0.68f, 1f));
+        }
+
+        GUIStyle button = new GUIStyle(GUI.skin.button)
+        {
+            fontSize = 20,
+            fontStyle = FontStyle.Bold,
+            border = new RectOffset(0, 0, 0, 0)
+        };
+        button.normal.background = buttonNormal;
+        button.hover.background = buttonHover;
+        button.active.background = buttonActive;
+        button.normal.textColor = Color.white;
+        button.hover.textColor = Color.white;
+        button.active.textColor = Color.white;
+
+        if (GUI.Button(new Rect(width * 0.5f - 110f, height * 0.5f + 30f, 220f, 46f), buttonLabel, button))
+            Restart();
+    }
+
+    static Texture2D Solid(Color color)
+    {
+        var texture = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
+        texture.SetPixel(0, 0, color);
+        texture.Apply();
+        return texture;
+    }
+}
