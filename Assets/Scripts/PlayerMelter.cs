@@ -26,6 +26,17 @@ public class PlayerMelter : MonoBehaviour
     [Tooltip("Extra fuel burned per second while the lantern is melting (always on for now)")]
     public float meltBurn = 1.5f;
 
+    [Header("Lantern Upgrades")]
+    public int maxLanternLevel = 5;
+    [Tooltip("Each upgrade makes the melt radius this much bigger (0.2 = 20% bigger per level)")]
+    public float radiusPerLevel = 0.2f;
+    [Tooltip("Each upgrade cuts fuel burn by this much (0.15 = 15% less per level)")]
+    public float burnSavingPerLevel = 0.15f;
+    [Tooltip("Each upgrade makes layers melt this much faster (0.15 = 15% quicker per level)")]
+    public float meltSpeedPerLevel = 0.15f;
+
+    public int LanternLevel { get; private set; }
+
     public float FuelFraction => maxFuel > 0f ? fuel / maxFuel : 0f;
     public bool LanternOn => fuel > 0f;
 
@@ -39,6 +50,14 @@ public class PlayerMelter : MonoBehaviour
     }
 
     bool lastOn = true;
+    Vector3 baseDiskScale = Vector3.one;
+    float baseSecondsPerLayer;
+
+    void Start()
+    {
+        if (lanternDisk != null) baseDiskScale = lanternDisk.localScale;
+        if (ice != null) baseSecondsPerLayer = ice.secondsPerLayer;
+    }
 
     void Update()
     {
@@ -58,7 +77,8 @@ public class PlayerMelter : MonoBehaviour
         if (LanternOn)
         {
             ice.Melt(Ground(transform.position), CurrentRadius, meltStrength, Time.deltaTime);
-            fuel = Mathf.Max(0f, fuel - (idleBurn + meltBurn) * Time.deltaTime);
+            float burn = (idleBurn + meltBurn) * Mathf.Pow(1f - burnSavingPerLevel, LanternLevel);
+            fuel = Mathf.Max(0f, fuel - burn * Time.deltaTime);
         }
 
         UpdateLantern();
@@ -85,6 +105,23 @@ public class PlayerMelter : MonoBehaviour
     public void AddFuel(float amount)
     {
         fuel = Mathf.Min(maxFuel, fuel + amount);
+    }
+
+    public bool UpgradeLantern()
+    {
+        if (LanternLevel >= maxLanternLevel) return false;
+        LanternLevel++;
+
+        if (lanternDisk != null)
+        {
+            float grow = 1f + radiusPerLevel * LanternLevel;
+            lanternDisk.localScale = new Vector3(baseDiskScale.x * grow, baseDiskScale.y, baseDiskScale.z * grow);
+        }
+
+        if (ice != null)
+            ice.secondsPerLayer = baseSecondsPerLayer * Mathf.Pow(1f - meltSpeedPerLevel, LanternLevel);
+
+        return true;
     }
 
     static Vector2 Ground(Vector3 p) => new Vector2(p.x, p.z);

@@ -3,6 +3,7 @@ using UnityEngine;
 public class HotbarHUD : MonoBehaviour
 {
     public Inventory inventory;
+    public CraftingZone craftingZone;
     public float slotSize = 56f;
     public float gap = 6f;
     public float margin = 20f;
@@ -15,6 +16,7 @@ public class HotbarHUD : MonoBehaviour
     void Start()
     {
         if (inventory == null) inventory = FindObjectOfType<Inventory>();
+        if (craftingZone == null) craftingZone = FindObjectOfType<CraftingZone>();
     }
 
     void OnGUI()
@@ -27,6 +29,7 @@ public class HotbarHUD : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
         int count = inventory.Slots.Length;
+        bool single = count == 1;
         float totalWidth = count * slotSize + (count - 1) * gap;
         float x0 = width - margin - totalWidth;
         float y0 = height - margin - slotSize;
@@ -35,7 +38,7 @@ public class HotbarHUD : MonoBehaviour
         {
             Rect slot = new Rect(x0 + i * (slotSize + gap), y0, slotSize, slotSize);
 
-            if (i == inventory.Selected)
+            if (!single && i == inventory.Selected)
             {
                 GUI.color = SelectedColor;
                 GUI.DrawTexture(new Rect(slot.x - 3, slot.y - 3, slot.width + 6, slot.height + 6), Texture2D.whiteTexture);
@@ -52,11 +55,28 @@ public class HotbarHUD : MonoBehaviour
                 GUI.DrawTexture(icon, item.IconTexture != null ? item.IconTexture : Texture2D.whiteTexture);
             }
 
-            GUI.color = Color.white;
-            GUI.Label(new Rect(slot.x + 5, slot.y + 2, 20, 18), (i + 1).ToString());
+            if (!single)
+            {
+                GUI.color = Color.white;
+                GUI.Label(new Rect(slot.x + 5, slot.y + 2, 20, 18), (i + 1).ToString());
+            }
         }
 
         GUI.color = Color.white;
+
+        Item held = inventory.Slots[inventory.Selected];
+        if (held != null)
+        {
+            GUIStyle name = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleRight,
+                wordWrap = false,
+                fontSize = 14,
+                fontStyle = FontStyle.Bold
+            };
+            name.normal.textColor = Color.white;
+            GUI.Label(new Rect(width - margin - 260f, y0 - 26f, 260f, 22f), held.DisplayName, name);
+        }
 
         GUIStyle hint = new GUIStyle(GUI.skin.label)
         {
@@ -65,7 +85,8 @@ public class HotbarHUD : MonoBehaviour
             fontSize = 12
         };
         hint.normal.textColor = new Color(1f, 1f, 1f, 0.75f);
-        GUI.Label(new Rect(width - margin - 320f, y0 - 28f, 320f, 22f), "E use   Q drop   1-5 select", hint);
+        string hintText = single ? "E use   Q drop" : "E use   Q drop   1-" + count + " select";
+        GUI.Label(new Rect(width - margin - 320f, y0 - 48f, 320f, 22f), hintText, hint);
 
         if (inventory.Nearby != null)
         {
@@ -77,7 +98,21 @@ public class HotbarHUD : MonoBehaviour
                 fontStyle = FontStyle.Bold
             };
             string text = inventory.HasSpace ? "F  pick up" : "Hotbar full";
-            GUI.Label(new Rect(width * 0.5f - 120f, height - 100f, 240f, 30f), text, prompt);
+            GUI.Label(new Rect(width * 0.5f - 160f, height - 100f, 320f, 30f), text, prompt);
+        }
+
+        if (craftingZone != null && craftingZone.ReadyName != null)
+        {
+            GUIStyle craft = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                wordWrap = false,
+                fontSize = 18,
+                fontStyle = FontStyle.Bold
+            };
+            craft.normal.textColor = SelectedColor;
+            string key = craftingZone.craftKey.ToString();
+            GUI.Label(new Rect(width * 0.5f - 160f, height - 130f, 320f, 30f), key + "  craft " + craftingZone.ReadyName, craft);
         }
 
         GUI.matrix = Matrix4x4.identity;

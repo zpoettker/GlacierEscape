@@ -1,6 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum ItemType
+{
+    Fuel,
+    LanternPart,
+    LanternUpgrade,
+    StaffPart,
+    Staff,
+    MapFragment,
+    Map
+}
+
 [RequireComponent(typeof(MeshRenderer))]
 public class Item : MonoBehaviour
 {
@@ -11,9 +22,14 @@ public class Item : MonoBehaviour
     [Tooltip("How much bigger the blurred ghost is than the item, so the blur has room to spread")]
     public float ghostPadding = 1.8f;
 
-    [Header("Use")]
-    [Tooltip("Fuel added to the lantern when this item is used. 0 means it does nothing when used.")]
+    [Header("Item")]
+    public ItemType type = ItemType.Fuel;
+    [Tooltip("Name shown in the hotbar and pickup prompt. Leave empty to use the prefab's name.")]
+    public string displayName;
+    [Tooltip("Only used by Fuel items: how much fuel they add to the lantern")]
     public float fuelAmount = 30f;
+
+    public string DisplayName => string.IsNullOrEmpty(displayName) ? Prettify(name) : displayName;
 
     public bool IsFreed { get; private set; }
     public Texture IconTexture => itemMaterial != null ? itemMaterial.mainTexture : null;
@@ -51,9 +67,31 @@ public class Item : MonoBehaviour
 
     public bool Use(PlayerMelter player)
     {
-        if (fuelAmount <= 0f) return false;
-        player.AddFuel(fuelAmount);
-        return true;
+        switch (type)
+        {
+            case ItemType.Fuel:
+                if (fuelAmount <= 0f) return false;
+                player.AddFuel(fuelAmount);
+                return true;
+
+            case ItemType.LanternUpgrade:
+                return player.UpgradeLantern();
+
+            default:
+                return false;
+        }
+    }
+
+    static string Prettify(string raw)
+    {
+        string text = raw.Replace("(Clone)", "").Replace("_", " ").Trim();
+        var result = new System.Text.StringBuilder();
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (i > 0 && char.IsUpper(text[i]) && char.IsLower(text[i - 1])) result.Append(' ');
+            result.Append(text[i]);
+        }
+        return result.ToString();
     }
 
     void Refresh()
