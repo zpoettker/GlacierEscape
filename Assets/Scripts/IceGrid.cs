@@ -30,6 +30,8 @@ public class IceGrid : MonoBehaviour
 
     public float CellSize => transform.lossyScale.x / width;
 
+    public Rect GroundRect => new Rect(Origin, new Vector2(width, height) * CellSize);
+
     Vector2 Origin => new Vector2(transform.position.x, transform.position.z)
                       - new Vector2(width, height) * CellSize * 0.5f;
 
@@ -124,6 +126,26 @@ public class IceGrid : MonoBehaviour
     static float FloorValue(float distCells, float rCells)
     {
         return Mathf.Clamp01(distCells - rCells + 0.5f);
+    }
+
+    public void Chip(Vector2 worldPos, float radius)
+    {
+        float cell = CellSize;
+        Vector2 local = (worldPos - Origin) / cell;
+        float rCells = radius / cell;
+        int minX = Mathf.Max(0, Mathf.FloorToInt(local.x - rCells));
+        int maxX = Mathf.Min(width - 1, Mathf.CeilToInt(local.x + rCells));
+        int minY = Mathf.Max(0, Mathf.FloorToInt(local.y - rCells));
+        int maxY = Mathf.Min(height - 1, Mathf.CeilToInt(local.y + rCells));
+
+        for (int x = minX; x <= maxX; x++)
+            for (int y = minY; y <= maxY; y++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), local);
+                if (d > rCells || frozen[x, y] <= 0f) continue;
+                frozen[x, y] = 0f;
+                dirty = true;
+            }
     }
 
     public bool IsSolid(Vector2 worldPos)
