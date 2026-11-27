@@ -22,7 +22,7 @@ public class ItemSpawner : MonoBehaviour
     public bool useSeed;
     public int seed = 1;
 
-    const int MaxTries = 60;
+    const int MaxTries = 500;
 
     void Start()
     {

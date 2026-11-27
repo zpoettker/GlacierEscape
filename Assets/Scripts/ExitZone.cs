@@ -5,8 +5,10 @@ public class ExitZone : MonoBehaviour
     public PlayerMelter player;
     public GameTimer timer;
     public IceGrid ice;
-    [Tooltip("The player escapes by walking inside this circle once its ice is melted, in world units")]
+    [Tooltip("How close along the wall, in world units, the player has to be to this exit's spot on the wall")]
     public float radius = 1.2f;
+    [Tooltip("How close to the wall the player has to be to count as touching it, in world units")]
+    public float touchTolerance = 0.15f;
 
     void Start()
     {
@@ -17,13 +19,18 @@ public class ExitZone : MonoBehaviour
 
     void Update()
     {
-        if (player == null || timer == null) return;
+        if (player == null || timer == null || ice == null) return;
 
         Vector2 exit = new Vector2(transform.position.x, transform.position.z);
-        if (ice != null && ice.IsSolid(exit)) return;
+
+        Vector2 center = ice.MapCenter;
+        Vector2 direction = (exit - center).normalized;
+        Vector2 wallPoint = center + direction * ice.MapRadius;
 
         Vector2 me = new Vector2(player.transform.position.x, player.transform.position.z);
-        if (Vector2.Distance(me, exit) <= radius) timer.Win();
+        bool touchingWall = (me - center).magnitude >= ice.MapRadius - player.bodyRadius - touchTolerance;
+
+        if (touchingWall && Vector2.Distance(me, wallPoint) <= radius) timer.Win();
     }
 
     void OnDrawGizmos()

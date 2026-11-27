@@ -43,6 +43,7 @@ public class CraftingZone : MonoBehaviour
     {
         ready = null;
         ReadyName = null;
+        if (MapViewer.IsOpen) return;
         if (player == null || recipes == null) return;
         if (Distance(player.transform.position, transform.position) > radius) return;
 

@@ -27,6 +27,12 @@ public class Inventory : MonoBehaviour
         SelectSlot();
         FindNearby();
 
+        if (MapViewer.IsOpen)
+        {
+            if (Input.GetKeyDown(KeyCode.E)) UseSelected();
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.F)) PickUp();
         if (Input.GetKeyDown(KeyCode.E)) UseSelected();
         if (Input.GetKeyDown(KeyCode.Q)) DropSelected();
@@ -86,6 +92,17 @@ public class Inventory : MonoBehaviour
     {
         Item item = Slots[Selected];
         if (item == null) return;
+
+        if (item.type == ItemType.Map)
+        {
+            MapViewer viewer = FindObjectOfType<MapViewer>();
+            if (viewer == null)
+                Debug.LogWarning("There is no MapViewer in the scene. Add an empty object with the MapViewer script and assign the map image.");
+            else
+                viewer.Toggle();
+            return;
+        }
+
         if (!item.Use(player))
         {
             if (speech != null) speech.SayCannotUse();

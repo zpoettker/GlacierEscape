@@ -80,10 +80,11 @@ public class PlayerMelter : MonoBehaviour
 
         Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         if (input.sqrMagnitude > 1f) input.Normalize();
-        Vector2 step = input * moveSpeed * Time.deltaTime;
+        Vector2 step = MapViewer.IsOpen ? Vector2.zero : input * moveSpeed * Time.deltaTime;
 
         TryMove(new Vector2(step.x, 0f));
         TryMove(new Vector2(0f, step.y));
+        ConstrainToMap();
 
         if (LanternOn)
         {
@@ -166,11 +167,22 @@ public class PlayerMelter : MonoBehaviour
 
     bool Blocked(Vector2 p)
     {
-        return ice.IsSolid(p)
-            || ice.IsSolid(p + Vector2.up * bodyRadius)
-            || ice.IsSolid(p + Vector2.down * bodyRadius)
-            || ice.IsSolid(p + Vector2.left * bodyRadius)
-            || ice.IsSolid(p + Vector2.right * bodyRadius);
+        return ice.IsSolidIgnoringEdge(p)
+            || ice.IsSolidIgnoringEdge(p + Vector2.up * bodyRadius)
+            || ice.IsSolidIgnoringEdge(p + Vector2.down * bodyRadius)
+            || ice.IsSolidIgnoringEdge(p + Vector2.left * bodyRadius)
+            || ice.IsSolidIgnoringEdge(p + Vector2.right * bodyRadius);
+    }
+
+    void ConstrainToMap()
+    {
+        Vector2 center = ice.MapCenter;
+        float limit = ice.MapRadius - bodyRadius;
+        Vector2 offset = Ground(transform.position) - center;
+        if (offset.magnitude <= limit) return;
+
+        offset = offset.normalized * limit;
+        transform.position = new Vector3(center.x + offset.x, transform.position.y, center.y + offset.y);
     }
 
     void OnDrawGizmos()

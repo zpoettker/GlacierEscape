@@ -240,7 +240,17 @@ public class IceGrid : MonoBehaviour
     public bool IsSolid(Vector2 worldPos)
     {
         if (!InsideMap(worldPos)) return true;
+        return CellSolid(worldPos);
+    }
 
+    public bool IsSolidIgnoringEdge(Vector2 worldPos)
+    {
+        if (!InsideMap(worldPos)) return false;
+        return CellSolid(worldPos);
+    }
+
+    bool CellSolid(Vector2 worldPos)
+    {
         Vector2 local = (worldPos - Origin) / CellSize;
         int x = Mathf.FloorToInt(local.x);
         int y = Mathf.FloorToInt(local.y);

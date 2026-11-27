@@ -23,6 +23,8 @@ public class Pickaxe : MonoBehaviour
 
     void Update()
     {
+        if (MapViewer.IsOpen) return;
+
         bool active = player.ice != null && !player.LanternOn;
         if (aimMarker != null) aimMarker.gameObject.SetActive(active);
         if (!active)
