@@ -25,7 +25,14 @@ public class Pickaxe : MonoBehaviour
     {
         if (MapViewer.IsOpen) return;
 
-        bool active = player.ice != null && !player.LanternOn;
+        if (FireStaff.Equipped)
+        {
+            if (aimMarker != null) aimMarker.gameObject.SetActive(false);
+            cooldownTimer = 0f;
+            return;
+        }
+
+        bool active = player.ice != null && !player.HasFuel;
         if (aimMarker != null) aimMarker.gameObject.SetActive(active);
         if (!active)
         {

@@ -43,7 +43,6 @@ Shader "Custom/FloorFlat"
                 float d = length(i.worldPos.xz - _LanternWorldPos.xz) / max(_Radius, 0.01);
                 float t = smoothstep(0.0, 1.0, saturate(d));
                 fixed3 lit = lerp(_CenterColor.rgb, _EdgeColor.rgb, t);
-
                 return fixed4(_LanternOut > 0.5 ? _OutColor.rgb : lit, 1);
             }
             ENDCG

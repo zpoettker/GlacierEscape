@@ -78,6 +78,7 @@ public class GameTimer : MonoBehaviour
 
         DisableIfFound<PlayerMelter>();
         DisableIfFound<Pickaxe>();
+        DisableIfFound<FireStaff>();
         DisableIfFound<Inventory>();
         Time.timeScale = 0f;
     }

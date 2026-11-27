@@ -6,6 +6,12 @@ public class PlayerMelter : MonoBehaviour
     public float moveSpeed = 4f;
     public float bodyRadius = 0.25f;
 
+    [Header("Movement")]
+    [Tooltip("How slippery the floor is. 0 = no slipping at all. Higher = the player takes longer to start, stop and turn, like skating on ice.")]
+    [Range(0f, 1f)] public float slipperiness = 0.35f;
+    [Tooltip("How long, in seconds, the player slides after letting go when Slipperiness is 1")]
+    public float maxSlideSeconds = 1.5f;
+
     [Header("Lantern")]
     [Tooltip("Child disk (Quad/Sphere/Cylinder, 1 unit across). Its world size sets the melt radius.")]
     public Transform lanternDisk;
@@ -28,6 +34,10 @@ public class PlayerMelter : MonoBehaviour
     [Tooltip("Extra fuel burned per second while the lantern is melting (always on for now)")]
     public float meltBurn = 1.5f;
 
+    [Header("Start")]
+    [Tooltip("ON: the lantern stays off, and the fuel stays frozen, until the player first steps outside the sun ring (the crafting zone).")]
+    public bool lanternWaitsForSunRing = true;
+
     [Header("Lantern Upgrades")]
     public int maxLanternLevel = 5;
     [Tooltip("Each upgrade makes the melt radius this much bigger (0.2 = 20% bigger per level)")]
@@ -40,7 +50,8 @@ public class PlayerMelter : MonoBehaviour
     public int LanternLevel { get; private set; }
 
     public float FuelFraction => maxFuel > 0f ? fuel / maxFuel : 0f;
-    public bool LanternOn => fuel > 0f;
+    public bool HasFuel => fuel > 0f;
+    public bool LanternOn => HasFuel && lit;
 
     public float CurrentRadius
     {
@@ -52,6 +63,9 @@ public class PlayerMelter : MonoBehaviour
     }
 
     bool lastOn = true;
+    Vector2 velocity;
+    bool lit = true;
+    CraftingZone sunZone;
     Vector3 baseDiskScale = Vector3.one;
     float baseSecondsPerLayer;
     PlayerSpeech speech;
@@ -61,6 +75,8 @@ public class PlayerMelter : MonoBehaviour
     void Start()
     {
         speech = GetComponent<PlayerSpeech>();
+        sunZone = FindObjectOfType<CraftingZone>();
+        lit = !(lanternWaitsForSunRing && sunZone != null);
         if (lanternDisk != null)
         {
             baseDiskScale = lanternDisk.localScale;
@@ -80,11 +96,19 @@ public class PlayerMelter : MonoBehaviour
 
         Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         if (input.sqrMagnitude > 1f) input.Normalize();
-        Vector2 step = MapViewer.IsOpen ? Vector2.zero : input * moveSpeed * Time.deltaTime;
+        Vector2 wanted = MapViewer.IsOpen ? Vector2.zero : input * moveSpeed;
 
-        TryMove(new Vector2(step.x, 0f));
-        TryMove(new Vector2(0f, step.y));
+        float response = slipperiness * maxSlideSeconds;
+        float seconds = input.sqrMagnitude > 0.01f ? response * 0.5f : response;
+        float blend = seconds <= 0.0001f ? 1f : 1f - Mathf.Exp(-Time.deltaTime / seconds);
+        velocity = Vector2.Lerp(velocity, wanted, blend);
+        if (MapViewer.IsOpen) velocity = Vector2.zero;
+
+        Vector2 step = velocity * Time.deltaTime;
+        if (!TryMove(new Vector2(step.x, 0f))) velocity.x = 0f;
+        if (!TryMove(new Vector2(0f, step.y))) velocity.y = 0f;
         ConstrainToMap();
+        CheckSunRing();
 
         if (LanternOn)
         {
@@ -97,24 +121,33 @@ public class PlayerMelter : MonoBehaviour
         UpdateLantern();
     }
 
+    void CheckSunRing()
+    {
+        if (lit || sunZone == null) return;
+
+        Vector2 me = Ground(transform.position);
+        Vector2 ring = Ground(sunZone.transform.position);
+        if (Vector2.Distance(me, ring) > sunZone.radius) lit = true;
+    }
+
     void ReactToFuel()
     {
         if (speech == null) return;
 
         float fraction = FuelFraction;
-        if (LanternOn && fraction <= speech.lowFuelFraction && !lowFuelSaid)
+        if (HasFuel && fraction <= speech.lowFuelFraction && !lowFuelSaid)
         {
             lowFuelSaid = true;
             speech.SayLowFuel();
         }
         if (fraction > speech.lowFuelFraction * 1.5f) lowFuelSaid = false;
 
-        if (!LanternOn && !outOfFuelSaid)
+        if (!HasFuel && !outOfFuelSaid)
         {
             outOfFuelSaid = true;
             speech.SayOutOfFuel();
         }
-        if (LanternOn) outOfFuelSaid = false;
+        if (HasFuel) outOfFuelSaid = false;
     }
 
     void UpdateLantern()
@@ -159,10 +192,13 @@ public class PlayerMelter : MonoBehaviour
 
     static Vector2 Ground(Vector3 p) => new Vector2(p.x, p.z);
 
-    void TryMove(Vector2 delta)
+    bool TryMove(Vector2 delta)
     {
         Vector2 target = Ground(transform.position) + delta;
-        if (!Blocked(target)) transform.position += new Vector3(delta.x, 0f, delta.y);
+        if (Blocked(target)) return false;
+
+        transform.position += new Vector3(delta.x, 0f, delta.y);
+        return true;
     }
 
     bool Blocked(Vector2 p)
@@ -181,7 +217,10 @@ public class PlayerMelter : MonoBehaviour
         Vector2 offset = Ground(transform.position) - center;
         if (offset.magnitude <= limit) return;
 
-        offset = offset.normalized * limit;
+        Vector2 outward = offset.normalized;
+        velocity -= outward * Mathf.Max(0f, Vector2.Dot(velocity, outward));
+
+        offset = outward * limit;
         transform.position = new Vector3(center.x + offset.x, transform.position.y, center.y + offset.y);
     }
 

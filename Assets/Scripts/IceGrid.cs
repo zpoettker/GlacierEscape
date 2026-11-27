@@ -154,6 +154,65 @@ public class IceGrid : MonoBehaviour
         return Mathf.Clamp01(distCells - rCells + 0.5f);
     }
 
+    public bool RaycastSolid(Vector2 from, Vector2 direction, float maxDistance, out Vector2 hit)
+    {
+        float step = CellSize * 0.5f;
+        direction = direction.normalized;
+
+        for (float distance = 0f; distance <= maxDistance; distance += step)
+        {
+            Vector2 point = from + direction * distance;
+            if (!IsSolid(point)) continue;
+
+            hit = point;
+            return true;
+        }
+
+        hit = from + direction * maxDistance;
+        return false;
+    }
+
+    float beamBudget;
+    readonly System.Collections.Generic.List<Vector3Int> beamCells = new System.Collections.Generic.List<Vector3Int>();
+
+    public void BeamMelt(Vector2 point, float radius, float cellsPerSecond, float dt)
+    {
+        float cell = CellSize;
+        Vector2 local = (point - Origin) / cell;
+        float rCells = radius / cell;
+        int minX = Mathf.Max(0, Mathf.FloorToInt(local.x - rCells));
+        int maxX = Mathf.Min(width - 1, Mathf.CeilToInt(local.x + rCells));
+        int minY = Mathf.Max(0, Mathf.FloorToInt(local.y - rCells));
+        int maxY = Mathf.Min(height - 1, Mathf.CeilToInt(local.y + rCells));
+
+        beamCells.Clear();
+        for (int x = minX; x <= maxX; x++)
+            for (int y = minY; y <= maxY; y++)
+            {
+                if (!CellInMap(x, y) || frozen[x, y] <= solidThreshold) continue;
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), local);
+                if (d > rCells) continue;
+                beamCells.Add(new Vector3Int(x, y, Mathf.RoundToInt(d * 1000f)));
+            }
+
+        if (beamCells.Count == 0)
+        {
+            beamBudget = 0f;
+            return;
+        }
+
+        beamCells.Sort((a, b) => a.z.CompareTo(b.z));
+
+        beamBudget += cellsPerSecond * dt;
+        int count = Mathf.Min(Mathf.FloorToInt(beamBudget), beamCells.Count);
+        beamBudget -= Mathf.FloorToInt(beamBudget);
+        if (count <= 0) return;
+
+        for (int i = 0; i < count; i++) frozen[beamCells[i].x, beamCells[i].y] = 0f;
+        dirty = true;
+        RemoveSmallPieces(minX, maxX, minY, maxY);
+    }
+
     public void Chip(Vector2 worldPos, float radius)
     {
         float cell = CellSize;

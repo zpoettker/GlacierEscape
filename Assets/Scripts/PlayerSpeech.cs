@@ -35,6 +35,8 @@ public class PlayerSpeech : MonoBehaviour
     public string[] pickupStaffPart = { "This looks like part of a staff.", "A staff part. I need more of these." };
     public string[] pickupMapFragment = { "A scrap of a map.", "Part of a map. There must be more." };
     public string[] pickupOther = { "Huh, what's this?" };
+    public string[] pickupStaff = { "The fire staff! I can aim it with the mouse and hold the button to fire." };
+    public string[] staffEmpty = { "The staff needs a moment to recharge." };
     public string[] usedFuel = { "Warm again.", "The light is back." };
     public string[] upgraded = { "It burns brighter!", "Much better." };
     public string[] cannotUse = { "I can't use that right now." };
@@ -52,6 +54,7 @@ public class PlayerSpeech : MonoBehaviour
     bool saidMediumFuel;
     bool saidLargeFuel;
     bool saidRefuel;
+    bool saidStaffEmpty;
     bool saidLowFuel;
 
     void Start()
@@ -107,6 +110,13 @@ public class PlayerSpeech : MonoBehaviour
     public void SayTimeLow() { SayRandom(timeLow); }
     public void SayOutOfFuel() { SayRandom(outOfFuel); }
 
+    public void SayStaffEmpty()
+    {
+        if (saidStaffEmpty) return;
+        saidStaffEmpty = true;
+        SayRandom(staffEmpty);
+    }
+
     public void SayPickup(Item item)
     {
         switch (item.type)
@@ -115,6 +125,7 @@ public class PlayerSpeech : MonoBehaviour
             case ItemType.LanternPart: SayRandom(pickupLanternPart); break;
             case ItemType.StaffPart: SayRandom(pickupStaffPart); break;
             case ItemType.MapFragment: SayRandom(pickupMapFragment); break;
+            case ItemType.Staff: SayRandom(pickupStaff); break;
             default: SayRandom(pickupOther); break;
         }
     }

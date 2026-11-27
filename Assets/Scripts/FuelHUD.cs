@@ -17,6 +17,6 @@ public class FuelHUD : MonoBehaviour
         GUI.DrawTexture(new Rect(back.x + 2, back.y + 2, (back.width - 4) * f, back.height - 4), Texture2D.whiteTexture);
 
         GUI.color = Color.white;
-        GUI.Label(new Rect(back.x, back.yMax + 2, 300, 22), player.LanternOn ? "Fuel" : "Out of fuel!");
+        GUI.Label(new Rect(back.x, back.yMax + 2, 300, 22), player.HasFuel ? "Fuel" : "Out of fuel!");
     }
 }

@@ -93,6 +93,8 @@ public class Inventory : MonoBehaviour
         Item item = Slots[Selected];
         if (item == null) return;
 
+        if (item.type == ItemType.Staff) return;
+
         if (item.type == ItemType.Map)
         {
             MapViewer viewer = FindObjectOfType<MapViewer>();
