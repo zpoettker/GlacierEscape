@@ -91,6 +91,7 @@ public class GameTimer : MonoBehaviour
 
     void Restart()
     {
+        StartMenu.SkipOnce = true;
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }

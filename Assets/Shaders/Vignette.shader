@@ -28,8 +28,8 @@ Shader "Custom/Vignette"
             fixed4 _Color;
             float _Radius, _Softness, _Strength, _OutStrength, _SunFeather;
             float4 _Center;
-            float4 _SunCenter;
-            float4 _SunRadius;
+            float4 _SpotCenters[4];
+            float4 _SpotRadii[4];
             float _Aspect;
             float _Out;
 
@@ -44,11 +44,15 @@ Shader "Custom/Vignette"
                 float vignette = smoothstep(_Radius, _Radius + _Softness, r) * _Strength;
                 float a = lerp(vignette, _OutStrength, _Out);
 
-                float2 sunOffset = i.uv - _SunCenter.xy;
-                sunOffset.x *= _Aspect;
-                float e = length(sunOffset / max(_SunRadius.xy, float2(0.0001, 0.0001)));
-                float sunMask = 1.0 - smoothstep(1.0, 1.0 + _SunFeather, e);
-                a *= 1.0 - sunMask * _Out;
+                float spotMask = 0.0;
+                for (int k = 0; k < 4; k++)
+                {
+                    float2 spotOffset = i.uv - _SpotCenters[k].xy;
+                    spotOffset.x *= _Aspect;
+                    float e = length(spotOffset / max(_SpotRadii[k].xy, float2(0.0001, 0.0001)));
+                    spotMask = max(spotMask, 1.0 - smoothstep(1.0, 1.0 + _SunFeather, e));
+                }
+                a *= 1.0 - spotMask * _Out;
 
                 col.rgb = lerp(col.rgb, _Color.rgb, a);
                 return col;

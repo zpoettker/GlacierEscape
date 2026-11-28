@@ -17,15 +17,25 @@ public class ExitZone : MonoBehaviour
         if (ice == null) ice = FindObjectOfType<IceGrid>();
     }
 
+    public bool IsOpen { get; private set; }
+
     void Update()
     {
-        if (player == null || timer == null || ice == null) return;
+        if (ice == null)
+        {
+            IsOpen = false;
+            return;
+        }
 
         Vector2 exit = new Vector2(transform.position.x, transform.position.z);
 
         Vector2 center = ice.MapCenter;
         Vector2 direction = (exit - center).normalized;
         Vector2 wallPoint = center + direction * ice.MapRadius;
+
+        IsOpen = !ice.IsSolid(center + direction * (ice.MapRadius - 1f));
+
+        if (player == null || timer == null) return;
 
         Vector2 me = new Vector2(player.transform.position.x, player.transform.position.z);
         bool touchingWall = (me - center).magnitude >= ice.MapRadius - player.bodyRadius - touchTolerance;

@@ -1492,6 +1492,55 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+--- !u!1 &1542668143
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1542668145}
+  - component: {fileID: 1542668144}
+  m_Layer: 0
+  m_Name: StartMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1542668144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542668143}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65b3ea89b8d5242f2b8a7bbf3e86df9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  title: Glacier Escape
+  buttonLabel: Start
+  dimColor: {r: 0.02, g: 0.03, b: 0.1, a: 0.85}
+  titleColor: {r: 0.78, g: 0.86, b: 1, a: 1}
+  referenceHeight: 540
+--- !u!4 &1542668145
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542668143}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 29.823631, y: -62.721104, z: -1.6967311}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 15
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1618462260
 GameObject:
   m_ObjectHideFlags: 0
@@ -1686,17 +1735,17 @@ MonoBehaviour:
   ice: {fileID: 2294045}
   entries:
   - prefab: {fileID: 5495448871882072233, guid: 30bfdd264642b4824a209322ba5eca5d, type: 3}
-    count: 12
+    count: 10
   - prefab: {fileID: 5495448871882072233, guid: 9494d8f8bcae94894a95c6f830d218f7, type: 3}
     count: 8
   - prefab: {fileID: 5495448871882072233, guid: 167c7a93cdfb74f5c9d6dda2da88415a, type: 3}
-    count: 6
+    count: 5
   - prefab: {fileID: 1973463320894641944, guid: a39a6477f6922406f8ea3888837cbec2, type: 3}
-    count: 12
+    count: 8
   - prefab: {fileID: 7670490056361974278, guid: f535467d6a1de4681a13440f16eec5a2, type: 3}
-    count: 100
+    count: 8
   - prefab: {fileID: 4884841131335023583, guid: 63423ac8ff33a4050bd3e967da9cb7d1, type: 3}
-    count: 10
+    count: 14
   startMargin: 1.5
   minSpacing: 4
   edgeMargin: 1
