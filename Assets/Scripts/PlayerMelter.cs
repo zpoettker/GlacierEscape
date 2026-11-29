@@ -7,44 +7,31 @@ public class PlayerMelter : MonoBehaviour
     public float bodyRadius = 0.25f;
 
     [Header("Movement")]
-    [Tooltip("How slippery the floor is. 0 = no slipping at all. Higher = the player takes longer to start, stop and turn, like skating on ice.")]
     [Range(0f, 1f)] public float slipperiness = 0.35f;
-    [Tooltip("How long, in seconds, the player slides after letting go when Slipperiness is 1")]
     public float maxSlideSeconds = 1.5f;
 
     [Header("Lantern")]
-    [Tooltip("Child disk (Quad/Sphere/Cylinder, 1 unit across). Its world size sets the melt radius.")]
     public Transform lanternDisk;
-    [Tooltip("Used only if no lantern disk is assigned")]
     public float fallbackRadius = 1.5f;
     public Light lanternLight;
-    [Tooltip("ON: the script sets the light's range from the melt radius (Light Bloom). OFF: you set Range on the Point Light yourself and the script leaves it alone.")]
     public bool autoLightRange = true;
-    [Tooltip("Light reaches this many times the melt radius, so it blooms onto the ice past the disk edge")]
     public float lightBloom = 1.6f;
     public float meltStrength = 1.2f;
-    [Tooltip("Draw order of the lantern glow. Keep it above the light pool and exit glows (2800) and below the ice (2900).")]
     public int glowRenderQueue = 2810;
 
     [Header("Fuel")]
     public float maxFuel = 100f;
     public float fuel = 100f;
-    [Tooltip("Fuel burned per second just by being lit")]
     public float idleBurn = 0.5f;
-    [Tooltip("Extra fuel burned per second while the lantern is melting (always on for now)")]
     public float meltBurn = 1.5f;
 
     [Header("Start")]
-    [Tooltip("ON: the lantern stays off, and the fuel stays frozen, until the player first steps outside the sun ring (the crafting zone).")]
     public bool lanternWaitsForSunRing = true;
 
     [Header("Lantern Upgrades")]
     public int maxLanternLevel = 5;
-    [Tooltip("Each upgrade makes the melt radius this much bigger (0.2 = 20% bigger per level)")]
     public float radiusPerLevel = 0.2f;
-    [Tooltip("Each upgrade cuts fuel burn by this much (0.15 = 15% less per level)")]
     public float burnSavingPerLevel = 0.15f;
-    [Tooltip("Each upgrade makes layers melt this much faster (0.15 = 15% quicker per level)")]
     public float meltSpeedPerLevel = 0.15f;
 
     public int LanternLevel { get; private set; }

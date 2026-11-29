@@ -19,14 +19,11 @@ public class Item : MonoBehaviour
 
     public IceGrid ice;
     public Material ghostMaterial;
-    [Tooltip("How much bigger the blurred ghost is than the item, so the blur has room to spread")]
     public float ghostPadding = 1.8f;
 
     [Header("Item")]
     public ItemType type = ItemType.Fuel;
-    [Tooltip("Name shown in the hotbar and pickup prompt. Leave empty to use the prefab's name.")]
     public string displayName;
-    [Tooltip("Only used by Fuel items: how much fuel they add to the lantern")]
     public float fuelAmount = 30f;
 
     public string DisplayName => string.IsNullOrEmpty(displayName) ? Prettify(name) : displayName;
@@ -108,7 +105,6 @@ public class Item : MonoBehaviour
     {
         if (ghostMaterial == null)
         {
-            Debug.LogWarning("Item has no Ghost Material, so it will be completely hidden in the ice.", this);
             return;
         }
 

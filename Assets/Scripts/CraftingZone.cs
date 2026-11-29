@@ -21,9 +21,7 @@ public class CraftingZone : MonoBehaviour
     public PlayerMelter player;
     public Recipe[] recipes;
 
-    [Tooltip("The player has to stand inside this circle to craft")]
     public float radius = 1.5f;
-    [Tooltip("Ingredients have to be dropped within this distance of the player")]
     public float stackRadius = 0.7f;
     public KeyCode craftKey = KeyCode.C;
 

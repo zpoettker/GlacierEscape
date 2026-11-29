@@ -6,7 +6,6 @@ public class PlayerSpeech : MonoBehaviour
     [Header("Look")]
     public float showSeconds = 2.8f;
     public float fadeSeconds = 0.35f;
-    [Tooltip("How far above the player the text sits, in HUD units")]
     public float heightAbovePlayer = 56f;
     public float maxWidth = 240f;
     public int fontSize = 14;
@@ -16,17 +15,12 @@ public class PlayerSpeech : MonoBehaviour
 
     [Header("When it happens")]
     public float introDelay = 1f;
-    [Tooltip("Says the low-fuel line when fuel drops to this fraction of the tank")]
     [Range(0.05f, 0.9f)] public float lowFuelFraction = 0.25f;
-    [Tooltip("After the first refuel comment, the chance (0 to 1) of commenting on each later refuel")]
     [Range(0f, 1f)] public float refuelRepeatChance = 0.15f;
-    [Tooltip("Fuel items giving this much or less count as small")]
     public float smallFuelMax = 25f;
-    [Tooltip("Fuel items giving this much or more count as large")]
     public float largeFuelMin = 50f;
 
     [Header("Lines (one is picked at random each time)")]
-    [Tooltip("Said one after another when the game starts")]
     public string[] intro = { "Ugh... everything hurts.", "Glad I packed my lantern!" };
     public string[] pickupFuelSmall = { "Only a little fuel, but every drop counts.", "Not much fuel in this one." };
     public string[] pickupFuel = { "Fuel! Finally.", "A decent amount of fuel." };

@@ -5,7 +5,6 @@ using UnityEngine;
 public class MapRing : MonoBehaviour
 {
     public IceGrid ice;
-    [Tooltip("How wide the wall is, going outward from the edge of the map. Make it wide enough to fill the screen beyond the edge.")]
     public float thickness = 20f;
     public int segments = 256;
 

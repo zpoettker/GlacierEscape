@@ -4,9 +4,7 @@ public class MapViewer : MonoBehaviour
 {
     public static bool IsOpen { get; private set; }
 
-    [Tooltip("The map image to show")]
     public Texture mapImage;
-    [Tooltip("How much of the screen the map fills (1 = all of it)")]
     [Range(0.5f, 1f)] public float screenFill = 0.94f;
     public Color dimColor = new Color(0f, 0f, 0f, 0.7f);
 
@@ -39,7 +37,6 @@ public class MapViewer : MonoBehaviour
     {
         if (mapImage == null)
         {
-            Debug.LogWarning("MapViewer has no Map Image assigned. Drag your map image into its Map Image field.", this);
             return;
         }
 

@@ -7,24 +7,17 @@ public class FireStaff : MonoBehaviour
 
     [Header("Fuel")]
     public float maxFuel = 100f;
-    [Tooltip("Fuel used per second while firing. Higher = runs out faster.")]
     public float drainPerSecond = 40f;
-    [Tooltip("Fuel gained per second while not firing. Lower = recharges slower.")]
     public float regenPerSecond = 8f;
-    [Tooltip("After running completely dry, the staff can fire again once it has recharged to this fraction")]
     [Range(0f, 1f)] public float resumeFraction = 0.3f;
 
     [Header("Beam")]
-    [Tooltip("How far the beam reaches from the tip of the staff, in world units")]
     public float range = 9f;
-    [Tooltip("Radius of ice melted around the spot the beam hits, in world units")]
     public float meltRadius = 1.3f;
-    [Tooltip("How many cells of ice melt per second at the spot the beam hits")]
     public float meltCellsPerSecond = 400f;
     public float beamWidth = 0.2f;
 
     [Header("Look")]
-    [Tooltip("Optional. Your own object for the held staff. If empty, a red stick is made for you.")]
     public Transform staffVisual;
     public float staffLength = 0.9f;
     public float staffWidth = 0.14f;

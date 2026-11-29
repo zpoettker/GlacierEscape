@@ -5,9 +5,7 @@ public class CameraFollow : MonoBehaviour
 {
     public Transform target;
     public IceGrid ice;
-    [Tooltip("ON: the camera stops before the map edge, so the player walks out toward the edge of the screen and is stopped by the wall.")]
     public bool stopAtMapEdge = true;
-    [Tooltip("How far inside the edge of the screen, in world units, the wall sits once the camera has stopped. Smaller = the wall is closer to the screen edge.")]
     public float wallInsetFromScreenEdge = 0f;
 
     Camera cam;

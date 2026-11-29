@@ -3,13 +3,9 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerMelter))]
 public class Pickaxe : MonoBehaviour
 {
-    [Tooltip("How far from the player the pickaxe can reach, in world units")]
     public float reach = 1.5f;
-    [Tooltip("Seconds you must wait after a swing before the next click counts")]
     public float cooldown = 0.5f;
-    [Tooltip("Size of the chip each swing takes out of the ice, in world units. One cell is 0.2 wide.")]
     public float chipRadius = 0.15f;
-    [Tooltip("Optional object that follows the aim point while the lantern is out")]
     public Transform aimMarker;
 
     PlayerMelter player;

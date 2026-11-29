@@ -4,7 +4,6 @@ using UnityEngine;
 public class Inventory : MonoBehaviour
 {
     public int slotCount = 5;
-    [Tooltip("How close a freed item has to be to pick it up with F")]
     public float pickupRadius = 0.8f;
 
     public Item[] Slots { get; private set; }
@@ -98,10 +97,7 @@ public class Inventory : MonoBehaviour
         if (item.type == ItemType.Map)
         {
             MapViewer viewer = FindObjectOfType<MapViewer>();
-            if (viewer == null)
-                Debug.LogWarning("There is no MapViewer in the scene. Add an empty object with the MapViewer script and assign the map image.");
-            else
-                viewer.Toggle();
+            if (viewer != null) viewer.Toggle();
             return;
         }
 

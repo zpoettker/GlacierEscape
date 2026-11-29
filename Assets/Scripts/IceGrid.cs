@@ -6,25 +6,18 @@ public class IceGrid : MonoBehaviour
     [Header("Grid")]
     public int width = 160;
     public int height = 90;
-    [Tooltip("Radius of the circular map in world units, from this object's position. Ice outside the circle can't be melted or walked into.")]
     public float mapRadius = 27f;
 
-    [Tooltip("Cells below this value count as open floor")]
     [Range(0.05f, 0.95f)] public float solidThreshold = 0.5f;
 
-    [Tooltip("Pause before the first layer melts, in seconds, after ice comes into range. 0 = melts right away.")]
     public float firstLayerDelay = 0.3f;
-    [Tooltip("Seconds between layers. Each tick, one layer of cells (one cell thick) melts away, starting with the ice nearest the player. Bigger = slower. The first layer waits for First Layer Delay.")]
     public float secondsPerLayer = 0.15f;
 
-    [Tooltip("Loose pieces of ice smaller than this many cells, cut off from the rest of the ice, melt away on their own. 0 turns this off.")]
     public int smallPieceCells = 20;
 
-    [Tooltip("OFF: hard, blocky grid cells (easy to see what is melting). ON: smooth, rounded edges.")]
     public bool smoothEdges = false;
 
     [Header("Starting Clearing")]
-    [Tooltip("Empty object in the Hierarchy. Its position is the center of an ice-free opening at the start, and its X scale is the opening's diameter.")]
     public Transform startClearing;
 
     float[,] frozen;
@@ -54,11 +47,6 @@ public class IceGrid : MonoBehaviour
 
     void Awake()
     {
-        float expectedY = CellSize * height;
-        if (Mathf.Abs(transform.lossyScale.y - expectedY) > 0.01f)
-            Debug.LogWarning($"Ice scale should be ({CellSize * width:0.##}, {expectedY:0.##}, 1) " +
-                             $"to match a {width}x{height} grid with square cells.", this);
-
         frozen = new float[width, height];
         hardness = new float[width, height];
         inMapCell = new bool[width, height];

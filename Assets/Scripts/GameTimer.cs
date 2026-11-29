@@ -3,10 +3,8 @@ using UnityEngine.SceneManagement;
 
 public class GameTimer : MonoBehaviour
 {
-    [Tooltip("How long the player has, in seconds. 600 = 10 minutes.")]
     public float startSeconds = 600f;
     public bool startAutomatically = true;
-    [Tooltip("The clock turns red, and the player comments once, when this many seconds are left")]
     public float warningSeconds = 60f;
     public float referenceHeight = 540f;
 

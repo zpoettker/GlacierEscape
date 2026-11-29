@@ -7,7 +7,6 @@ public class HotbarHUD : MonoBehaviour
     public float slotSize = 56f;
     public float gap = 6f;
     public float margin = 20f;
-    [Tooltip("The HUD is laid out for a screen this tall, then scaled to fit the real screen")]
     public float referenceHeight = 540f;
 
     static readonly Color SlotColor = new Color(0.04f, 0.05f, 0.14f, 0.9f);

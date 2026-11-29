@@ -7,9 +7,7 @@ public class Vignette : MonoBehaviour
 
     public Material material;
     public PlayerMelter player;
-    [Tooltip("Seconds for the screen to darken when the fuel runs out. 0 = instant.")]
     public float darkenTime = 0f;
-    [Tooltip("The sun spot that stays bright in front of the dimmed room when the fuel is out. Leave empty to use the crafting zone.")]
     public CraftingZone sun;
 
     Camera cam;

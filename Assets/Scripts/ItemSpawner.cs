@@ -12,13 +12,9 @@ public class ItemSpawner : MonoBehaviour
     public IceGrid ice;
     public Entry[] entries;
 
-    [Tooltip("Extra distance kept clear around the starting clearing, in world units")]
     public float startMargin = 1.5f;
-    [Tooltip("Minimum distance between any two items, in world units")]
     public float minSpacing = 2f;
-    [Tooltip("How far from the edge of the ice items stay, in world units")]
     public float edgeMargin = 1f;
-    [Tooltip("Tick to get the same layout every run (for testing)")]
     public bool useSeed;
     public int seed = 1;
 
@@ -41,7 +37,6 @@ public class ItemSpawner : MonoBehaviour
             {
                 if (!TryFindSpot(placed, out Vector2 spot))
                 {
-                    Debug.LogWarning($"ItemSpawner could not find room for every {entry.prefab.name}. Try a smaller Min Spacing or fewer items.", this);
                     break;
                 }
 

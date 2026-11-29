@@ -5,9 +5,7 @@ public class ExitZone : MonoBehaviour
     public PlayerMelter player;
     public GameTimer timer;
     public IceGrid ice;
-    [Tooltip("How close along the wall, in world units, the player has to be to this exit's spot on the wall")]
     public float radius = 1.2f;
-    [Tooltip("How close to the wall the player has to be to count as touching it, in world units")]
     public float touchTolerance = 0.15f;
 
     void Start()
