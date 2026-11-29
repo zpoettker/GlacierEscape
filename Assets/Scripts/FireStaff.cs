@@ -209,10 +209,13 @@ public class FireStaff : MonoBehaviour
         return quad;
     }
 
+    static Material baseMaterial;
+
     static void StyleRenderer(GameObject target, Color color)
     {
         var renderer = target.GetComponent<MeshRenderer>();
-        var material = new Material(Shader.Find("Unlit/Color"));
+        if (baseMaterial == null) baseMaterial = Resources.Load<Material>("FlatColor");
+        Material material = baseMaterial != null ? new Material(baseMaterial) : new Material(Shader.Find("Unlit/Color"));
         material.color = color;
         renderer.sharedMaterial = material;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
