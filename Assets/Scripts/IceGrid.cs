@@ -165,6 +165,14 @@ public class IceGrid : MonoBehaviour
 
     public void BeamMelt(Vector2 point, float radius, float cellsPerSecond, float dt)
     {
+        beamBudget += cellsPerSecond * dt;
+        int count = Mathf.FloorToInt(beamBudget);
+        beamBudget -= count;
+        if (count > 0) MeltNearest(point, radius, count);
+    }
+
+    public void MeltNearest(Vector2 point, float radius, int count)
+    {
         float cell = CellSize;
         Vector2 local = (point - Origin) / cell;
         float rCells = radius / cell;
@@ -183,20 +191,12 @@ public class IceGrid : MonoBehaviour
                 beamCells.Add(new Vector3Int(x, y, Mathf.RoundToInt(d * 1000f)));
             }
 
-        if (beamCells.Count == 0)
-        {
-            beamBudget = 0f;
-            return;
-        }
+        if (beamCells.Count == 0) return;
 
         beamCells.Sort((a, b) => a.z.CompareTo(b.z));
 
-        beamBudget += cellsPerSecond * dt;
-        int count = Mathf.Min(Mathf.FloorToInt(beamBudget), beamCells.Count);
-        beamBudget -= Mathf.FloorToInt(beamBudget);
-        if (count <= 0) return;
-
-        for (int i = 0; i < count; i++) frozen[beamCells[i].x, beamCells[i].y] = 0f;
+        int total = Mathf.Min(count, beamCells.Count);
+        for (int i = 0; i < total; i++) frozen[beamCells[i].x, beamCells[i].y] = 0f;
         dirty = true;
         RemoveSmallPieces(minX, maxX, minY, maxY);
     }

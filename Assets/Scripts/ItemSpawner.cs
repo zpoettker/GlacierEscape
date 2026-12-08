@@ -24,6 +24,8 @@ public class ItemSpawner : MonoBehaviour
     public GameObject companionPrefab;
     public float companionMinDistance = 1.5f;
     public float companionMaxDistance = 4f;
+    public GameObject heatLampPrefab;
+    public int heatLampCount = 10;
     public GameObject snailPrefab;
     public float snailNearest = 2.5f;
     public float snailFarthest = 5f;
@@ -42,6 +44,7 @@ public class ItemSpawner : MonoBehaviour
         SpawnNearStart(backpackPrefab, backpackMinDistance, backpackMaxDistance, placed, y);
         SpawnNearStart(companionPrefab, companionMinDistance, companionMaxDistance, placed, y);
         SpawnNearStart(snailPrefab, snailNearest, snailFarthest, placed, y);
+        SpawnAcrossMap(heatLampPrefab, heatLampCount, placed, y);
 
         foreach (Entry entry in entries)
         {
@@ -79,6 +82,19 @@ public class ItemSpawner : MonoBehaviour
             placed.Add(spot);
             Instantiate(prefab, new Vector3(spot.x, y, spot.y), prefab.transform.rotation);
             return;
+        }
+    }
+
+    void SpawnAcrossMap(GameObject prefab, int count, System.Collections.Generic.List<Vector2> placed, float y)
+    {
+        if (prefab == null) return;
+
+        for (int n = 0; n < count; n++)
+        {
+            if (!TryFindSpot(placed, out Vector2 spot)) return;
+
+            placed.Add(spot);
+            Instantiate(prefab, new Vector3(spot.x, y, spot.y), prefab.transform.rotation);
         }
     }
 

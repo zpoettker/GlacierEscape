@@ -31,6 +31,7 @@ public class PlayerSpeech : MonoBehaviour
     public string[] pickupOther = { "Huh, what's this?" };
     public string[] backpack = { "A backpack! Now I can carry more.", "Someone's old backpack. More room for me." };
     public string[] snail = { "Is that a snail? Why is it coming this way?", "I don't like the look of that snail..." };
+    public string[] pickupHeatLamp = { "A heat lamp! I can leave this running somewhere.", "This old heat lamp still works." };
     public string[] pickupStaff = { "The fire staff! I can aim it with the mouse and hold the button to fire." };
     public string[] staffEmpty = { "The staff needs a moment to recharge." };
     public string[] usedFuel = { "Warm again.", "The light is back." };
@@ -126,6 +127,7 @@ public class PlayerSpeech : MonoBehaviour
             case ItemType.StaffPart: SayRandom(pickupStaffPart); break;
             case ItemType.MapFragment: SayRandom(pickupMapFragment); break;
             case ItemType.Staff: SayRandom(pickupStaff); break;
+            case ItemType.HeatLamp: SayRandom(pickupHeatLamp); break;
             default: SayRandom(pickupOther); break;
         }
     }

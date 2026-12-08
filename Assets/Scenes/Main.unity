@@ -1045,6 +1045,9 @@ MonoBehaviour:
   snail:
   - Is that a snail? Why is it coming this way?
   - I don't like the look of that snail...
+  pickupHeatLamp:
+  - A heat lamp! I can leave this running somewhere.
+  - This old heat lamp still works.
   pickupStaff:
   - The fire staff! I can aim it with the mouse and hold the button to fire.
   staffEmpty:
@@ -1769,9 +1772,11 @@ MonoBehaviour:
   companionPrefab: {fileID: 1000001, guid: becccd18df134488908e7693fb0a19af, type: 3}
   companionMinDistance: 1.5
   companionMaxDistance: 4
+  heatLampPrefab: {fileID: 5495448871882072233, guid: 6a20c35f359b4fc3af0eba6d1bdcc634, type: 3}
+  heatLampCount: 2
   snailPrefab: {fileID: 1000001, guid: 6e4a90bb08cd407f986cb5b2f23e7e67, type: 3}
-  snailSpawnMin: 1.5
-  snailSpawnMax: 4
+  snailNearest: 2.5
+  snailFarthest: 5
 --- !u!4 &1902678220
 Transform:
   m_ObjectHideFlags: 0

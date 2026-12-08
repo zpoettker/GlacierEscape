@@ -10,7 +10,8 @@ public enum ItemType
     Staff,
     MapFragment,
     Map,
-    Backpack
+    Backpack,
+    HeatLamp
 }
 
 [RequireComponent(typeof(MeshRenderer))]

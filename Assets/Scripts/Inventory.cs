@@ -77,7 +77,7 @@ public class Inventory : MonoBehaviour
         if (slot < 0) return false;
 
         Slots[slot] = item;
-        Selected = slot;
+        SelectAfterPickup(item, slot);
         item.gameObject.SetActive(false);
         return true;
     }
@@ -101,7 +101,7 @@ public class Inventory : MonoBehaviour
 
         if (speech != null) speech.SayPickup(Nearby);
         Slots[slot] = Nearby;
-        Selected = slot;
+        SelectAfterPickup(Nearby, slot);
         Nearby.gameObject.SetActive(false);
         Nearby = null;
     }
@@ -117,12 +117,45 @@ public class Inventory : MonoBehaviour
         Destroy(backpack.gameObject);
     }
 
+    void SelectAfterPickup(Item picked, int slot)
+    {
+        Item held = Slots[Selected];
+        bool holdingStaff = held != null && held != picked && held.type == ItemType.Staff;
+        if (holdingStaff && picked.type != ItemType.Fuel && picked.type != ItemType.HeatLamp) return;
+
+        Selected = slot;
+    }
+
+    void SelectNextItem()
+    {
+        for (int i = 0; i < Slots.Length; i++)
+        {
+            if (Slots[i] == null || Slots[i].type != ItemType.Staff) continue;
+            Selected = i;
+            return;
+        }
+
+        for (int offset = 1; offset < Slots.Length; offset++)
+        {
+            int i = (Selected + offset) % Slots.Length;
+            if (Slots[i] == null) continue;
+            Selected = i;
+            return;
+        }
+    }
+
     void UseSelected()
     {
         Item item = Slots[Selected];
         if (item == null) return;
 
         if (item.type == ItemType.Staff) return;
+
+        if (item.type == ItemType.HeatLamp)
+        {
+            DropSelected();
+            return;
+        }
 
         if (item.type == ItemType.Map)
         {
@@ -140,6 +173,7 @@ public class Inventory : MonoBehaviour
         if (speech != null) speech.SayUsed(item);
         Slots[Selected] = null;
         Destroy(item.gameObject);
+        SelectNextItem();
     }
 
     void DropSelected()
@@ -153,6 +187,11 @@ public class Inventory : MonoBehaviour
         p.z = transform.position.z;
         item.transform.position = p;
         item.gameObject.SetActive(true);
+
+        HeatLamp lamp = item.GetComponent<HeatLamp>();
+        if (lamp != null) lamp.Place();
+
         if (speech != null) speech.SayDropped();
+        SelectNextItem();
     }
 }
