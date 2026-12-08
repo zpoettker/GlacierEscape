@@ -30,9 +30,10 @@ public class PlayerMelter : MonoBehaviour
 
     [Header("Lantern Upgrades")]
     public int maxLanternLevel = 5;
-    public float radiusPerLevel = 0.2f;
+    public float upgradeRadiusBonus = 0.5f;
     public float burnSavingPerLevel = 0.15f;
-    public float meltSpeedPerLevel = 0.15f;
+    public float upgradeMeltSpeed = 0.2f;
+    public float upgradeFuel = 100f;
 
     public int LanternLevel { get; private set; }
 
@@ -77,7 +78,7 @@ public class PlayerMelter : MonoBehaviour
     {
         Shader.SetGlobalVector("_LanternWorldPos", transform.position);
 
-        Shader.SetGlobalFloat("_LanternOut", LanternOn ? 0f : 1f);
+        Shader.SetGlobalFloat("_LanternOut", LanternOn || FireStaff.Firing ? 0f : 1f);
 
         if (ice == null) return;
 
@@ -162,17 +163,18 @@ public class PlayerMelter : MonoBehaviour
 
     public bool UpgradeLantern()
     {
-        if (LanternLevel >= maxLanternLevel) return false;
+        AddFuel(upgradeFuel);
+        if (LanternLevel >= maxLanternLevel) return true;
         LanternLevel++;
 
         if (lanternDisk != null)
         {
-            float grow = 1f + radiusPerLevel * LanternLevel;
+            float grow = 1f + upgradeRadiusBonus * LanternLevel;
             lanternDisk.localScale = new Vector3(baseDiskScale.x * grow, baseDiskScale.y, baseDiskScale.z * grow);
         }
 
         if (ice != null)
-            ice.secondsPerLayer = baseSecondsPerLayer * Mathf.Pow(1f - meltSpeedPerLevel, LanternLevel);
+            ice.secondsPerLayer = baseSecondsPerLayer * Mathf.Pow(1f - upgradeMeltSpeed, LanternLevel);
 
         return true;
     }

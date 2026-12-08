@@ -29,6 +29,8 @@ public class PlayerSpeech : MonoBehaviour
     public string[] pickupStaffPart = { "This looks like part of a staff.", "A staff part. I need more of these." };
     public string[] pickupMapFragment = { "A scrap of a map.", "Part of a map. There must be more." };
     public string[] pickupOther = { "Huh, what's this?" };
+    public string[] backpack = { "A backpack! Now I can carry more.", "Someone's old backpack. More room for me." };
+    public string[] snail = { "Is that a snail? Why is it coming this way?", "I don't like the look of that snail..." };
     public string[] pickupStaff = { "The fire staff! I can aim it with the mouse and hold the button to fire." };
     public string[] staffEmpty = { "The staff needs a moment to recharge." };
     public string[] usedFuel = { "Warm again.", "The light is back." };
@@ -103,6 +105,10 @@ public class PlayerSpeech : MonoBehaviour
     }
     public void SayTimeLow() { SayRandom(timeLow); }
     public void SayOutOfFuel() { SayRandom(outOfFuel); }
+
+    public void SayBackpack() { SayRandom(backpack); }
+
+    public void SaySnail() { SayRandom(snail); }
 
     public void SayStaffEmpty()
     {

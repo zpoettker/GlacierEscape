@@ -4,6 +4,7 @@ using UnityEngine;
 public class FireStaff : MonoBehaviour
 {
     public static bool Equipped { get; private set; }
+    public static bool Firing { get; private set; }
 
     [Header("Fuel")]
     public float maxFuel = 100f;
@@ -25,6 +26,13 @@ public class FireStaff : MonoBehaviour
     public Color staffColor = new Color(0.9f, 0.25f, 0.15f, 1f);
     public Color beamColor = new Color(1f, 0.75f, 0.3f, 1f);
 
+    [Header("Glow")]
+    public Color glowColor = new Color(1f, 0.55f, 0.15f, 1f);
+    public float glowStrength = 0.8f;
+    public float tipGlowSize = 1.1f;
+    public float beamGlowWidth = 0.9f;
+    public float hitGlowSize = 2.2f;
+
     public float Fuel { get; private set; }
     public float FuelFraction => maxFuel > 0f ? Fuel / maxFuel : 0f;
     public bool Locked { get; private set; }
@@ -38,6 +46,9 @@ public class FireStaff : MonoBehaviour
     GameObject staff;
     GameObject beam;
     GameObject hitOrb;
+    GameObject tipGlow;
+    GameObject beamGlow;
+    GameObject hitGlow;
     bool madeStaff;
 
     void Awake()
@@ -67,21 +78,30 @@ public class FireStaff : MonoBehaviour
         hitOrb.transform.localScale = Vector3.one * 0.5f;
         StyleRenderer(hitOrb, new Color(1f, 0.92f, 0.6f, 1f));
 
+        tipGlow = MakeGlow("StaffTipGlow", false);
+        beamGlow = MakeGlow("StaffBeamGlow", true);
+        hitGlow = MakeGlow("StaffHitGlow", false);
+
         HideAll();
     }
 
     void OnDisable()
     {
         Equipped = false;
+        Firing = false;
         if (beam != null) HideAll();
     }
 
     void OnDestroy()
     {
         Equipped = false;
+        Firing = false;
         if (madeStaff && staff != null) Destroy(staff);
         if (beam != null) Destroy(beam);
         if (hitOrb != null) Destroy(hitOrb);
+        if (tipGlow != null) Destroy(tipGlow);
+        if (beamGlow != null) Destroy(beamGlow);
+        if (hitGlow != null) Destroy(hitGlow);
     }
 
     void Update()
@@ -89,6 +109,7 @@ public class FireStaff : MonoBehaviour
         Equipped = IsStaffHeld();
         if (!Equipped)
         {
+            Firing = false;
             Recharge();
             HideAll();
             return;
@@ -102,7 +123,8 @@ public class FireStaff : MonoBehaviour
         bool wantsToFire = !MapViewer.IsOpen && Time.timeScale > 0f && Input.GetMouseButton(0);
         if (wantsToFire && Locked && speech != null && Input.GetMouseButtonDown(0)) speech.SayStaffEmpty();
 
-        if (wantsToFire && !Locked && Fuel > 0f)
+        Firing = wantsToFire && !Locked && Fuel > 0f;
+        if (Firing)
         {
             Fuel = Mathf.Max(0f, Fuel - drainPerSecond * Time.deltaTime);
             if (Fuel <= 0f)
@@ -117,6 +139,9 @@ public class FireStaff : MonoBehaviour
             Recharge();
             beam.SetActive(false);
             hitOrb.SetActive(false);
+            beamGlow.SetActive(false);
+            hitGlow.SetActive(false);
+            SetGlow(tipGlow, glowStrength * (Locked ? 0.15f : 0.5f));
         }
     }
 
@@ -166,6 +191,12 @@ public class FireStaff : MonoBehaviour
         staff.transform.position = new Vector3(middle.x, GroundY(), middle.y);
         staff.transform.rotation = Flat(aim);
         if (madeStaff) staff.transform.localScale = new Vector3(staffWidth, staffLength, 1f);
+
+        Vector2 tip = me + aim * (staffLength + 0.1f);
+        tipGlow.SetActive(true);
+        tipGlow.transform.position = new Vector3(tip.x, GroundY() + 0.05f, tip.y);
+        tipGlow.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+        tipGlow.transform.localScale = Vector3.one * tipGlowSize;
     }
 
     void Fire()
@@ -185,6 +216,22 @@ public class FireStaff : MonoBehaviour
         beam.transform.rotation = Flat(aim);
         beam.transform.localScale = new Vector3(beamWidth * pulse, length, 1f);
 
+        beamGlow.SetActive(true);
+        beamGlow.transform.position = new Vector3(middle.x, GroundY() + 0.04f, middle.y);
+        beamGlow.transform.rotation = Flat(aim);
+        beamGlow.transform.localScale = new Vector3(beamGlowWidth * pulse, length + beamGlowWidth * 0.5f, 1f);
+        SetGlow(beamGlow, glowStrength);
+        SetGlow(tipGlow, glowStrength * 1.3f * pulse);
+
+        hitGlow.SetActive(hitIce);
+        if (hitIce)
+        {
+            hitGlow.transform.position = new Vector3(hit.x, GroundY() + 0.06f, hit.y);
+            hitGlow.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            hitGlow.transform.localScale = Vector3.one * hitGlowSize * pulse;
+            SetGlow(hitGlow, glowStrength);
+        }
+
         hitOrb.SetActive(hitIce);
         if (hitIce)
         {
@@ -198,6 +245,31 @@ public class FireStaff : MonoBehaviour
         if (staff != null) staff.SetActive(false);
         if (beam != null) beam.SetActive(false);
         if (hitOrb != null) hitOrb.SetActive(false);
+        if (tipGlow != null) tipGlow.SetActive(false);
+        if (beamGlow != null) beamGlow.SetActive(false);
+        if (hitGlow != null) hitGlow.SetActive(false);
+    }
+
+    GameObject MakeGlow(string objectName, bool beamShape)
+    {
+        GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        quad.name = objectName;
+        Destroy(quad.GetComponent<Collider>());
+
+        var material = new Material(Resources.Load<Shader>("StaffGlow"));
+        material.SetColor("_Color", glowColor);
+        material.SetFloat("_Beam", beamShape ? 1f : 0f);
+
+        var renderer = quad.GetComponent<MeshRenderer>();
+        renderer.sharedMaterial = material;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+        return quad;
+    }
+
+    static void SetGlow(GameObject glow, float strength)
+    {
+        glow.GetComponent<MeshRenderer>().sharedMaterial.SetFloat("_Intensity", strength);
     }
 
     GameObject MakeQuad(string objectName, Color color)

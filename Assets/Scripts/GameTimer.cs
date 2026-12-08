@@ -14,6 +14,8 @@ public class GameTimer : MonoBehaviour
     public bool Won { get; private set; }
 
     PlayerSpeech speech;
+    string loseHeading = "You froze.";
+    string loseMessage = "The cold got to you before you found a way out.";
     bool warned;
     Texture2D buttonNormal;
     Texture2D buttonHover;
@@ -63,6 +65,14 @@ public class GameTimer : MonoBehaviour
         EndRun();
     }
 
+    public void Caught(string heading, string message)
+    {
+        if (Lost || Won) return;
+        loseHeading = heading;
+        loseMessage = message;
+        Lose();
+    }
+
     public void Win()
     {
         if (Lost || Won) return;
@@ -103,7 +113,7 @@ public class GameTimer : MonoBehaviour
 
         DrawClock(width);
         if (Lost)
-            DrawEndScreen(width, height, "You froze.", "The cold got to you before you found a way out.", "Try again");
+            DrawEndScreen(width, height, loseHeading, loseMessage, "Try again");
         if (Won)
         {
             int left = Mathf.CeilToInt(Remaining);

@@ -96,7 +96,7 @@ public class HotbarHUD : MonoBehaviour
                 fontSize = 18,
                 fontStyle = FontStyle.Bold
             };
-            string text = inventory.HasSpace ? "F  pick up" : "Hotbar full";
+            string text = inventory.HasSpace || inventory.Nearby.type == ItemType.Backpack ? "F  pick up" : "Hotbar full";
             GUI.Label(new Rect(width * 0.5f - 160f, height - 100f, 320f, 30f), text, prompt);
         }
 

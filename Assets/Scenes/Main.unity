@@ -890,9 +890,10 @@ MonoBehaviour:
   meltBurn: 1.5
   lanternWaitsForSunRing: 1
   maxLanternLevel: 5
-  radiusPerLevel: 0.2
+  upgradeRadiusBonus: 0.5
   burnSavingPerLevel: 0.15
-  meltSpeedPerLevel: 0.15
+  upgradeMeltSpeed: 0.2
+  upgradeFuel: 100
 --- !u!4 &1026702430
 Transform:
   m_ObjectHideFlags: 0
@@ -974,7 +975,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   reach: 0.5
   cooldown: 1
-  chipRadius: 0.3
+  chipRadius: 0.5
   aimMarker: {fileID: 0}
 --- !u!114 &1026702434
 MonoBehaviour:
@@ -988,7 +989,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6939326054aa3443587645a01fb28fd5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  slotCount: 1
+  startingSlots: 2
   pickupRadius: 0.8
 --- !u!114 &1026702435
 MonoBehaviour:
@@ -1038,6 +1039,12 @@ MonoBehaviour:
   - Part of a map. There must be more.
   pickupOther:
   - Huh, what's this?
+  backpack:
+  - A backpack! Now I can carry more.
+  - Someone's old backpack. More room for me.
+  snail:
+  - Is that a snail? Why is it coming this way?
+  - I don't like the look of that snail...
   pickupStaff:
   - The fire staff! I can aim it with the mouse and hold the button to fire.
   staffEmpty:
@@ -1092,6 +1099,11 @@ MonoBehaviour:
   heightAboveGround: 0.3
   staffColor: {r: 0.9, g: 0.25, b: 0.15, a: 1}
   beamColor: {r: 1, g: 0.75, b: 0.3, a: 1}
+  glowColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  glowStrength: 0.8
+  tipGlowSize: 1.1
+  beamGlowWidth: 0.9
+  hitGlowSize: 2.2
 --- !u!1 &1112341544
 GameObject:
   m_ObjectHideFlags: 0
@@ -1735,22 +1747,31 @@ MonoBehaviour:
   ice: {fileID: 2294045}
   entries:
   - prefab: {fileID: 5495448871882072233, guid: 30bfdd264642b4824a209322ba5eca5d, type: 3}
-    count: 10
+    count: 16
   - prefab: {fileID: 5495448871882072233, guid: 9494d8f8bcae94894a95c6f830d218f7, type: 3}
-    count: 8
+    count: 9
   - prefab: {fileID: 5495448871882072233, guid: 167c7a93cdfb74f5c9d6dda2da88415a, type: 3}
-    count: 5
+    count: 6
   - prefab: {fileID: 1973463320894641944, guid: a39a6477f6922406f8ea3888837cbec2, type: 3}
-    count: 8
+    count: 6
   - prefab: {fileID: 7670490056361974278, guid: f535467d6a1de4681a13440f16eec5a2, type: 3}
-    count: 8
+    count: 9
   - prefab: {fileID: 4884841131335023583, guid: 63423ac8ff33a4050bd3e967da9cb7d1, type: 3}
-    count: 14
+    count: 10
   startMargin: 1.5
   minSpacing: 4
   edgeMargin: 1
   useSeed: 0
   seed: 1
+  backpackPrefab: {fileID: 5495448871882072233, guid: 14be8f59802f47a49e89b0b09d685a20, type: 3}
+  backpackMinDistance: 1.5
+  backpackMaxDistance: 4
+  companionPrefab: {fileID: 1000001, guid: becccd18df134488908e7693fb0a19af, type: 3}
+  companionMinDistance: 1.5
+  companionMaxDistance: 4
+  snailPrefab: {fileID: 1000001, guid: 6e4a90bb08cd407f986cb5b2f23e7e67, type: 3}
+  snailSpawnMin: 1.5
+  snailSpawnMax: 4
 --- !u!4 &1902678220
 Transform:
   m_ObjectHideFlags: 0

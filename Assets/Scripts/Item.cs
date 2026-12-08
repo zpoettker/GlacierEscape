@@ -9,7 +9,8 @@ public enum ItemType
     StaffPart,
     Staff,
     MapFragment,
-    Map
+    Map,
+    Backpack
 }
 
 [RequireComponent(typeof(MeshRenderer))]
@@ -19,7 +20,7 @@ public class Item : MonoBehaviour
 
     public IceGrid ice;
     public Material ghostMaterial;
-    public float ghostPadding = 1.8f;
+    public float ghostSize = 1.2f;
 
     [Header("Item")]
     public ItemType type = ItemType.Fuel;
@@ -112,15 +113,11 @@ public class Item : MonoBehaviour
         ghost.name = "Ghost";
         Destroy(ghost.GetComponent<Collider>());
         ghost.transform.SetParent(transform, false);
-        ghost.transform.localScale = new Vector3(ghostPadding, ghostPadding, 1f);
-
-        var material = new Material(ghostMaterial);
-        material.mainTexture = itemMaterial.mainTexture;
-        material.SetColor("_ItemColor", itemMaterial.color);
-        material.SetFloat("_Pad", ghostPadding);
+        Vector3 size = transform.lossyScale;
+        ghost.transform.localScale = new Vector3(ghostSize / size.x, ghostSize / size.y, 1f);
 
         var renderer = ghost.GetComponent<MeshRenderer>();
-        renderer.sharedMaterial = material;
+        renderer.sharedMaterial = ghostMaterial;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
     }

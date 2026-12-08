@@ -31,7 +31,7 @@ public class Vignette : MonoBehaviour
     void Update()
     {
         if (player == null) return;
-        float target = player.LanternOn ? 0f : 1f;
+        float target = player.LanternOn || FireStaff.Firing ? 0f : 1f;
         float step = darkenTime <= 0f ? 1f : Time.deltaTime / darkenTime;
         outAmount = Mathf.MoveTowards(outAmount, target, step);
     }

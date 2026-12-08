@@ -18,6 +18,16 @@ public class ItemSpawner : MonoBehaviour
     public bool useSeed;
     public int seed = 1;
 
+    public GameObject backpackPrefab;
+    public float backpackMinDistance = 1.5f;
+    public float backpackMaxDistance = 4f;
+    public GameObject companionPrefab;
+    public float companionMinDistance = 1.5f;
+    public float companionMaxDistance = 4f;
+    public GameObject snailPrefab;
+    public float snailNearest = 2.5f;
+    public float snailFarthest = 5f;
+
     const int MaxTries = 500;
 
     void Start()
@@ -28,6 +38,10 @@ public class ItemSpawner : MonoBehaviour
 
         var placed = new System.Collections.Generic.List<Vector2>();
         float y = ice.transform.position.y;
+
+        SpawnNearStart(backpackPrefab, backpackMinDistance, backpackMaxDistance, placed, y);
+        SpawnNearStart(companionPrefab, companionMinDistance, companionMaxDistance, placed, y);
+        SpawnNearStart(snailPrefab, snailNearest, snailFarthest, placed, y);
 
         foreach (Entry entry in entries)
         {
@@ -43,6 +57,28 @@ public class ItemSpawner : MonoBehaviour
                 placed.Add(spot);
                 Instantiate(entry.prefab, new Vector3(spot.x, y, spot.y), entry.prefab.transform.rotation);
             }
+        }
+    }
+
+    void SpawnNearStart(GameObject prefab, float minDistance, float maxDistance, System.Collections.Generic.List<Vector2> placed, float y)
+    {
+        if (prefab == null) return;
+
+        Transform start = ice.startClearing;
+        Vector2 center = start != null ? new Vector2(start.position.x, start.position.z) : ice.MapCenter;
+        float edge = start != null ? start.lossyScale.x * 0.5f : 0f;
+
+        for (int attempt = 0; attempt < MaxTries; attempt++)
+        {
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            float distance = edge + Random.Range(minDistance, maxDistance);
+            Vector2 spot = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+            if (!ice.IsSolid(spot)) continue;
+            if (TooCloseToOthers(spot, placed)) continue;
+
+            placed.Add(spot);
+            Instantiate(prefab, new Vector3(spot.x, y, spot.y), prefab.transform.rotation);
+            return;
         }
     }
 

@@ -103,8 +103,15 @@ public class CraftingZone : MonoBehaviour
             }
         }
 
-        Instantiate(recipe.result, new Vector3(spawn.x, y, spawn.z), recipe.result.transform.rotation);
-        if (speech != null) speech.SayCrafted();
+        GameObject made = Instantiate(recipe.result, new Vector3(spawn.x, y, spawn.z), recipe.result.transform.rotation);
+
+        Item item = made.GetComponent<Item>();
+        Inventory inventory = player.GetComponent<Inventory>();
+        bool taken = inventory != null && inventory.TryTake(item);
+
+        if (speech == null) return;
+        if (taken && item.type == ItemType.Staff) speech.SayPickup(item);
+        else speech.SayCrafted();
     }
 
     static float Distance(Vector3 a, Vector3 b)

@@ -3,7 +3,7 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerMelter))]
 public class Inventory : MonoBehaviour
 {
-    public int slotCount = 5;
+    public int startingSlots = 2;
     public float pickupRadius = 0.8f;
 
     public Item[] Slots { get; private set; }
@@ -18,7 +18,7 @@ public class Inventory : MonoBehaviour
     {
         player = GetComponent<PlayerMelter>();
         speech = GetComponent<PlayerSpeech>();
-        Slots = new Item[slotCount];
+        Slots = new Item[startingSlots];
     }
 
     void Update()
@@ -39,12 +39,12 @@ public class Inventory : MonoBehaviour
 
     void SelectSlot()
     {
-        for (int i = 0; i < Mathf.Min(slotCount, 9); i++)
+        for (int i = 0; i < Mathf.Min(Slots.Length, 9); i++)
             if (Input.GetKeyDown(KeyCode.Alpha1 + i)) Selected = i;
 
         float scroll = Input.mouseScrollDelta.y;
-        if (scroll > 0f) Selected = (Selected - 1 + slotCount) % slotCount;
-        if (scroll < 0f) Selected = (Selected + 1) % slotCount;
+        if (scroll > 0f) Selected = (Selected - 1 + Slots.Length) % Slots.Length;
+        if (scroll < 0f) Selected = (Selected + 1) % Slots.Length;
     }
 
     void FindNearby()
@@ -70,9 +70,28 @@ public class Inventory : MonoBehaviour
         return -1;
     }
 
+    public bool TryTake(Item item)
+    {
+        if (item == null || Slots == null) return false;
+        int slot = FirstEmpty();
+        if (slot < 0) return false;
+
+        Slots[slot] = item;
+        Selected = slot;
+        item.gameObject.SetActive(false);
+        return true;
+    }
+
     void PickUp()
     {
         if (Nearby == null) return;
+
+        if (Nearby.type == ItemType.Backpack)
+        {
+            WearBackpack(Nearby);
+            return;
+        }
+
         int slot = FirstEmpty();
         if (slot < 0)
         {
@@ -85,6 +104,17 @@ public class Inventory : MonoBehaviour
         Selected = slot;
         Nearby.gameObject.SetActive(false);
         Nearby = null;
+    }
+
+    void WearBackpack(Item backpack)
+    {
+        Item[] bigger = Slots;
+        System.Array.Resize(ref bigger, Slots.Length + 1);
+        Slots = bigger;
+
+        if (speech != null) speech.SayBackpack();
+        Nearby = null;
+        Destroy(backpack.gameObject);
     }
 
     void UseSelected()
