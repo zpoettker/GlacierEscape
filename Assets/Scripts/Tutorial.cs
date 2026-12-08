@@ -9,7 +9,7 @@ public class Tutorial : MonoBehaviour
         "Walk out of the sun ring. Your lantern lights up and starts burning fuel.",
         "Walk up to the ice. The heat from your lantern melts it.",
         "Look at the fuel bar in the top left. Your lantern is burning fuel, so keep an eye on it.",
-        "Black blurs in the ice are items. Melt one free and press F to pick it up. There are a few just inside the ice around you.",
+        "Black blurs in the ice are items. Melt one free and press F to pick it up.",
         "You have picked up fuel that you can use to refuel your lantern. Press E to use it.",
         "To craft, stand in the sun ring, drop the parts at your feet and press C. Press this red button to spawn some parts you can craft.",
         "You crafted a lantern upgrade! You can press E to use it and upgrade your lantern.",
