@@ -49,6 +49,11 @@ public class Snail : MonoBehaviour
         parent = new int[size * size];
     }
 
+    void OnDestroy()
+    {
+        if (ghost != null) Destroy(ghost);
+    }
+
     void Update()
     {
         if (ice == null || player == null) return;

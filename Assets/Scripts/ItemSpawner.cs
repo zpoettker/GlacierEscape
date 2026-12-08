@@ -63,6 +63,48 @@ public class ItemSpawner : MonoBehaviour
         }
     }
 
+    public void SpawnForTutorial()
+    {
+        if (ice == null || entries == null || entries.Length == 0 || entries[0].prefab == null) return;
+
+        Transform start = ice.startClearing;
+        Vector2 center = start != null ? new Vector2(start.position.x, start.position.z) : ice.MapCenter;
+        float edge = start != null ? start.lossyScale.x * 0.5f : 0f;
+        Vector2 spot = center + Vector2.right * (edge + 1f);
+
+        GameObject prefab = entries[0].prefab;
+        Instantiate(prefab, new Vector3(spot.x, ice.transform.position.y, spot.y), prefab.transform.rotation);
+    }
+
+    public void SpawnTutorialParts()
+    {
+        if (ice == null || entries == null) return;
+
+        GameObject prefab = null;
+        foreach (Entry entry in entries)
+        {
+            if (entry.prefab == null) continue;
+            Item item = entry.prefab.GetComponent<Item>();
+            if (item != null && item.type == ItemType.LanternPart) prefab = entry.prefab;
+        }
+        if (prefab == null) return;
+
+        Transform start = ice.startClearing;
+        Vector2 center = start != null ? new Vector2(start.position.x, start.position.z) : ice.MapCenter;
+        float clearing = start != null ? start.lossyScale.x * 0.5f : 0f;
+
+        CraftingZone zone = FindObjectOfType<CraftingZone>();
+        float ring = zone != null ? zone.radius : 1.5f;
+        float distance = Mathf.Max(ring + 0.6f, (ring + clearing) * 0.5f);
+
+        Vector2[] directions = { new Vector2(-1f, 0.35f), new Vector2(-1f, -0.35f) };
+        foreach (Vector2 direction in directions)
+        {
+            Vector2 spot = center + direction.normalized * distance;
+            Instantiate(prefab, new Vector3(spot.x, ice.transform.position.y, spot.y), prefab.transform.rotation);
+        }
+    }
+
     void SpawnNearStart(GameObject prefab, float minDistance, float maxDistance, System.Collections.Generic.List<Vector2> placed, float y)
     {
         if (prefab == null) return;

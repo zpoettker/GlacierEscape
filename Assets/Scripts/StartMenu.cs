@@ -88,6 +88,12 @@ public class StartMenu : MonoBehaviour
         if (GUI.Button(new Rect(width * 0.5f - 110f, height * 0.5f + 10f, 220f, 52f), buttonLabel, button))
             Begin();
 
+        if (GUI.Button(new Rect(width * 0.5f - 110f, height * 0.5f + 74f, 220f, 52f), "Tutorial", button))
+        {
+            Begin();
+            gameObject.AddComponent<Tutorial>();
+        }
+
         GUI.matrix = Matrix4x4.identity;
     }
 

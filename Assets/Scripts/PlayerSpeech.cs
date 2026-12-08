@@ -80,9 +80,18 @@ public class PlayerSpeech : MonoBehaviour
         }
     }
 
+    bool muted;
+
+    public void Mute()
+    {
+        muted = true;
+        current = null;
+        timer = 0f;
+    }
+
     public void Say(string line)
     {
-        if (string.IsNullOrEmpty(line)) return;
+        if (muted || string.IsNullOrEmpty(line)) return;
         current = line;
         timer = showSeconds + fadeSeconds;
         age = 0f;
