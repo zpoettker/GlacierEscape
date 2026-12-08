@@ -9,16 +9,26 @@ public class Tutorial : MonoBehaviour
         "Walk out of the sun ring. Your lantern lights up and starts burning fuel.",
         "Walk up to the ice. The heat from your lantern melts it.",
         "Look at the fuel bar in the top left. Your lantern is burning fuel, so keep an eye on it.",
-        "Black blurs in the ice are items. Melt one free and press F to pick it up. There is one to the right, just inside the ice.",
-        "Press E to use the item, or Q to drop it.",
-        "To craft, stand in the sun ring, drop the parts at your feet and press C. Two lantern parts make an upgrade.",
+        "Black blurs in the ice are items. Melt one free and press F to pick it up. There are a few just inside the ice around you.",
+        "You have picked up fuel that you can use to refuel your lantern. Press E to use it.",
+        "To craft, stand in the sun ring, drop the parts at your feet and press C. Press this red button to spawn some parts you can craft.",
+        "You crafted a lantern upgrade! You can press E to use it and upgrade your lantern.",
+        "There are lots of different items you can craft and find in the ice to help you escape, like a fire staff, heat lamps, a backpack and a map.",
         "If your fuel runs out, click on the ice to chip it with your pickaxe until you find more.",
-        "Escape by reaching a glowing exit in the outer wall before time runs out. And watch out for the snail."
+        "Escape by reaching a glowing exit in the outer wall before time runs out. And watch out for the snail. Good luck!"
     };
 
-    const float fuelBurnScale = 0.4f;
+    const float slowBurnScale = 0.15f;
+    const float fastBurnScale = 0.8f;
+    const int FuelBarStep = 3;
+    const float MinStepSeconds = 3.5f;
+
+    float stepTime;
+
+    float baseIdleBurn;
+    float baseMeltBurn;
     const int CraftingStep = 6;
-    const int PickaxeStep = 7;
+    const int PickaxeStep = 9;
 
     bool spawnedParts;
     bool drainedFuel;
@@ -47,14 +57,17 @@ public class Tutorial : MonoBehaviour
 
         if (player != null)
         {
-            player.idleBurn *= fuelBurnScale;
-            player.meltBurn *= fuelBurnScale;
+            baseIdleBurn = player.idleBurn;
+            baseMeltBurn = player.meltBurn;
+            SetBurn(slowBurnScale);
         }
 
         GameTimer timer = FindObjectOfType<GameTimer>();
         if (timer != null) timer.Stop();
 
         foreach (Snail snail in FindObjectsOfType<Snail>()) Destroy(snail.gameObject);
+
+        foreach (Item item in FindObjectsOfType<Item>()) Destroy(item.gameObject);
 
         ItemSpawner spawner = FindObjectOfType<ItemSpawner>();
         if (spawner != null) spawner.SpawnForTutorial();
@@ -64,7 +77,23 @@ public class Tutorial : MonoBehaviour
 
     void Update()
     {
+        if (player != null)
+        {
+            player.FuelFrozen = step == CraftingStep;
+            SetBurn(step < FuelBarStep ? slowBurnScale : fastBurnScale);
+        }
+
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            if (step == Steps.Length - 1) Leave();
+            else Advance();
+            return;
+        }
+
         if (player == null || inventory == null) return;
+
+        stepTime += Time.deltaTime;
+        if (stepTime < MinStepSeconds) return;
 
         switch (step)
         {
@@ -78,12 +107,24 @@ public class Tutorial : MonoBehaviour
                 if (PastClearing()) Advance();
                 break;
             case 4:
-                if (HeldCount() > heldAtStepStart) Advance();
+                if (HeldCount() > 0) Advance();
                 break;
             case 5:
                 if (HeldCount() < heldAtStepStart) Advance();
                 break;
+            case CraftingStep:
+                if (HasUpgrade()) Advance();
+                break;
+            case CraftingStep + 1:
+                if (player.LanternLevel > 0) Advance();
+                break;
         }
+    }
+
+    void SetBurn(float scale)
+    {
+        player.idleBurn = baseIdleBurn * scale;
+        player.meltBurn = baseMeltBurn * scale;
     }
 
     bool PastClearing()
@@ -93,6 +134,15 @@ public class Tutorial : MonoBehaviour
         Vector2 me = new Vector2(player.transform.position.x, player.transform.position.z);
         Vector2 center = new Vector2(ice.startClearing.position.x, ice.startClearing.position.z);
         return Vector2.Distance(me, center) > ice.startClearing.lossyScale.x * 0.5f + 0.5f;
+    }
+
+    bool HasUpgrade()
+    {
+        foreach (Item item in inventory.Slots)
+            if (item != null && item.type == ItemType.LanternUpgrade) return true;
+        foreach (Item item in Item.All)
+            if (item.type == ItemType.LanternUpgrade) return true;
+        return false;
     }
 
     int HeldCount()
@@ -112,6 +162,7 @@ public class Tutorial : MonoBehaviour
 
     void BeginStep()
     {
+        stepTime = 0f;
         if (player != null) positionAtStepStart = player.transform.position;
         if (inventory != null && inventory.Slots != null) heldAtStepStart = HeldCount();
     }
@@ -128,7 +179,7 @@ public class Tutorial : MonoBehaviour
         float width = Screen.width / scale;
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
-        Rect panel = new Rect(width * 0.5f - 250f, 62f, 500f, 116f);
+        Rect panel = new Rect(width * 0.5f - 250f, 80f, 500f, 116f);
         GUI.color = new Color(0.04f, 0.05f, 0.14f, 0.85f);
         GUI.DrawTexture(panel, Texture2D.whiteTexture);
         GUI.color = Color.white;
@@ -191,8 +242,8 @@ public class Tutorial : MonoBehaviour
         }
 
         bool last = step == Steps.Length - 1;
-        if (GUI.Button(new Rect(panel.xMax - 222f, panel.yMax - 32f, 100f, 26f), "Exit", button)) Leave();
-        if (GUI.Button(new Rect(panel.xMax - 112f, panel.yMax - 32f, 100f, 26f), last ? "Finish" : "Next", button))
+        if (GUI.Button(new Rect(panel.xMax - 232f, panel.yMax - 32f, 80f, 26f), "Exit", button)) Leave();
+        if (GUI.Button(new Rect(panel.xMax - 142f, panel.yMax - 32f, 130f, 26f), last ? "Finish (Space)" : "Next (Space)", button))
         {
             if (last) Leave();
             else Advance();

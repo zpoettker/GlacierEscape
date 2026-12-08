@@ -36,6 +36,7 @@ public class PlayerMelter : MonoBehaviour
     public float upgradeFuel = 100f;
 
     public int LanternLevel { get; private set; }
+    public bool FuelFrozen { get; set; }
 
     public float FuelFraction => maxFuel > 0f ? fuel / maxFuel : 0f;
     public bool HasFuel => fuel > 0f;
@@ -102,7 +103,7 @@ public class PlayerMelter : MonoBehaviour
         {
             ice.Melt(Ground(transform.position), CurrentRadius, meltStrength, Time.deltaTime);
             float burn = (idleBurn + meltBurn) * Mathf.Pow(1f - burnSavingPerLevel, LanternLevel);
-            fuel = Mathf.Max(0f, fuel - burn * Time.deltaTime);
+            if (!FuelFrozen) fuel = Mathf.Max(0f, fuel - burn * Time.deltaTime);
         }
 
         ReactToFuel();

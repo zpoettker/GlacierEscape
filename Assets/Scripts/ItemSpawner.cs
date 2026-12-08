@@ -63,31 +63,41 @@ public class ItemSpawner : MonoBehaviour
         }
     }
 
-    public void SpawnForTutorial()
+    GameObject FindEntry(ItemType type)
     {
-        if (ice == null || entries == null || entries.Length == 0 || entries[0].prefab == null) return;
+        if (entries == null) return null;
 
-        Transform start = ice.startClearing;
-        Vector2 center = start != null ? new Vector2(start.position.x, start.position.z) : ice.MapCenter;
-        float edge = start != null ? start.lossyScale.x * 0.5f : 0f;
-        Vector2 spot = center + Vector2.right * (edge + 1f);
-
-        GameObject prefab = entries[0].prefab;
-        Instantiate(prefab, new Vector3(spot.x, ice.transform.position.y, spot.y), prefab.transform.rotation);
-    }
-
-    public void SpawnTutorialParts()
-    {
-        if (ice == null || entries == null) return;
-
-        GameObject prefab = null;
         foreach (Entry entry in entries)
         {
             if (entry.prefab == null) continue;
             Item item = entry.prefab.GetComponent<Item>();
-            if (item != null && item.type == ItemType.LanternPart) prefab = entry.prefab;
+            if (item != null && item.type == type) return entry.prefab;
         }
-        if (prefab == null) return;
+        return null;
+    }
+
+    public void SpawnForTutorial()
+    {
+        GameObject prefab = FindEntry(ItemType.Fuel);
+        if (ice == null || prefab == null) return;
+
+        Transform start = ice.startClearing;
+        Vector2 center = start != null ? new Vector2(start.position.x, start.position.z) : ice.MapCenter;
+        float distance = (start != null ? start.lossyScale.x * 0.5f : 0f) + 1f;
+
+        const int count = 6;
+        for (int i = 0; i < count; i++)
+        {
+            float angle = i / (float)count * Mathf.PI * 2f;
+            Vector2 spot = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+            Instantiate(prefab, new Vector3(spot.x, ice.transform.position.y, spot.y), prefab.transform.rotation);
+        }
+    }
+
+    public void SpawnTutorialParts()
+    {
+        GameObject prefab = FindEntry(ItemType.LanternPart);
+        if (ice == null || prefab == null) return;
 
         Transform start = ice.startClearing;
         Vector2 center = start != null ? new Vector2(start.position.x, start.position.z) : ice.MapCenter;

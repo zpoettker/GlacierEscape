@@ -18,13 +18,19 @@ public class HotbarHUD : MonoBehaviour
         if (craftingZone == null) craftingZone = FindObjectOfType<CraftingZone>();
     }
 
+    string HeldName(Item item)
+    {
+        int needed = craftingZone != null ? craftingZone.NeededFor(item.type) : 0;
+        return needed > 0 ? item.DisplayName + " (1/" + needed + ")" : item.DisplayName;
+    }
+
     void OnGUI()
     {
         if (inventory == null || inventory.Slots == null) return;
 
-        float scale = Screen.height / referenceHeight;
+        float scale = Screen.height / referenceHeight * 1.35f;
         float width = Screen.width / scale;
-        float height = referenceHeight;
+        float height = Screen.height / scale;
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
         int count = inventory.Slots.Length;
@@ -74,7 +80,7 @@ public class HotbarHUD : MonoBehaviour
                 fontStyle = FontStyle.Bold
             };
             name.normal.textColor = Color.white;
-            GUI.Label(new Rect(width - margin - 260f, y0 - 26f, 260f, 22f), held.DisplayName, name);
+            GUI.Label(new Rect(width - margin - 260f, y0 - 26f, 260f, 22f), HeldName(held), name);
         }
 
         GUIStyle hint = new GUIStyle(GUI.skin.label)

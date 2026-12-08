@@ -131,7 +131,7 @@ public class GameTimer : MonoBehaviour
 
         bool warning = Remaining <= warningSeconds;
 
-        Rect pill = new Rect(width * 0.5f - 60f, 16f, 120f, 36f);
+        Rect pill = new Rect(width * 0.5f - 90f, 14f, 180f, 56f);
         GUI.color = new Color(0.04f, 0.05f, 0.14f, 0.7f);
         GUI.DrawTexture(pill, Texture2D.whiteTexture);
 
@@ -140,7 +140,7 @@ public class GameTimer : MonoBehaviour
             alignment = TextAnchor.MiddleCenter,
             wordWrap = false,
             clipping = TextClipping.Overflow,
-            fontSize = 24,
+            fontSize = 38,
             fontStyle = FontStyle.Bold
         };
         style.normal.textColor = warning ? new Color(1f, 0.4f, 0.35f, 1f) : Color.white;

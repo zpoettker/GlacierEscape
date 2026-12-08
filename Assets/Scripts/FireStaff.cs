@@ -298,7 +298,10 @@ public class FireStaff : MonoBehaviour
     {
         if (!Equipped) return;
 
-        Rect back = new Rect(20f, 78f, 220f, 18f);
+        float scale = Screen.height / 540f;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+
+        Rect back = new Rect(20f, 78f, 250f, 22f);
         GUI.color = new Color(0f, 0f, 0f, 0.7f);
         GUI.DrawTexture(back, Texture2D.whiteTexture);
 
@@ -306,6 +309,10 @@ public class FireStaff : MonoBehaviour
         GUI.DrawTexture(new Rect(back.x + 2f, back.y + 2f, (back.width - 4f) * FuelFraction, back.height - 4f), Texture2D.whiteTexture);
 
         GUI.color = Color.white;
-        GUI.Label(new Rect(back.x, back.yMax + 1f, 300f, 22f), Locked ? "Fire staff recharging..." : "Fire staff");
+        GUIStyle label = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold };
+        label.normal.textColor = Color.white;
+        GUI.Label(new Rect(back.x, back.yMax + 1f, 320f, 26f), Locked ? "Fire staff recharging..." : "Fire staff", label);
+
+        GUI.matrix = Matrix4x4.identity;
     }
 }

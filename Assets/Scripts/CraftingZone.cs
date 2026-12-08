@@ -58,6 +58,19 @@ public class CraftingZone : MonoBehaviour
         if (ready != null && Input.GetKeyDown(craftKey)) Craft(ready);
     }
 
+    public int NeededFor(ItemType type)
+    {
+        if (recipes == null) return 0;
+
+        foreach (Recipe recipe in recipes)
+        {
+            if (recipe.ingredients == null) continue;
+            foreach (Ingredient ingredient in recipe.ingredients)
+                if (ingredient.type == type) return ingredient.count;
+        }
+        return 0;
+    }
+
     void CollectNearbyItems()
     {
         nearby.Clear();

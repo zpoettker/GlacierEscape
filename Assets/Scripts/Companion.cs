@@ -48,6 +48,8 @@ public class Companion : MonoBehaviour
         IsFreed = true;
         ShowBody(true);
         if (ghost != null) Destroy(ghost);
+        PlayerSpeech speech = FindObjectOfType<PlayerSpeech>();
+        if (speech != null) speech.SayCompanion();
         lastCrumb = Flat(player.position);
         trail.Enqueue(lastCrumb);
     }

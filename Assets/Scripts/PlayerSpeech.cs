@@ -32,6 +32,7 @@ public class PlayerSpeech : MonoBehaviour
     public string[] backpack = { "A backpack! Now I can carry more.", "Someone's old backpack. More room for me." };
     public string[] snail = { "Is that a snail? Why is it coming this way?", "I don't like the look of that snail..." };
     public string[] pickupHeatLamp = { "A heat lamp! I can leave this running somewhere.", "This old heat lamp still works." };
+    public string[] companion = { "OMG SO CUTE! I'm going to call you... Mr. Popper" };
     public string[] pickupStaff = { "The fire staff! I can aim it with the mouse and hold the button to fire." };
     public string[] staffEmpty = { "The staff needs a moment to recharge." };
     public string[] usedFuel = { "Warm again.", "The light is back." };
@@ -119,6 +120,8 @@ public class PlayerSpeech : MonoBehaviour
     public void SayBackpack() { SayRandom(backpack); }
 
     public void SaySnail() { SayRandom(snail); }
+
+    public void SayCompanion() { SayRandom(companion); }
 
     public void SayStaffEmpty()
     {
