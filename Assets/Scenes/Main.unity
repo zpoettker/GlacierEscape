@@ -1020,44 +1020,43 @@ MonoBehaviour:
   - Ugh... everything hurts.
   - There has to be a way out of here...
   pickupFuelSmall:
-  - Only a little fuel, but every drop counts.
-  - Not much fuel in this one.
+  - Only a little fuel, but bit counts
+  - Not much fuel here
   pickupFuel:
-  - Fuel! Finally.
-  - That will keep the light on.
+  - Fuel.. Finally!
+  - This'll keep the lights on
   pickupFuelLarge:
-  - A big canister! That's a lot of fuel.
-  - Wow, that's a lot of fuel.
+  - Ya baby! Now thats what im talking about!
+  - Wow, that's a lot of fuel!
   pickupLanternPart:
   - A piece of a lantern...
   - I could upgrade my lantern with this.
   pickupStaffPart:
-  - This looks like part of a staff.
+  - This looks like part of a staff
   - A staff part. I need more of these.
   pickupMapFragment:
-  - A scrap of a map.
+  - A scrap of a map...
   - Part of a map. There must be more.
   pickupOther:
   - Huh, what's this?
   backpack:
-  - A backpack! Now I can carry more.
-  - Someone's old backpack. More room for me.
+  - A backpack! Now I can carry more!
   snail:
   - Is that a snail? Why is it coming this way?
   - I don't like the look of that snail...
   pickupHeatLamp:
   - A heat lamp! I can leave this running somewhere.
   - This old heat lamp still works.
+  companion:
+  - OMG SO CUTE! I'm going to call you... Mr. Popper
   pickupStaff:
-  - The fire staff! I can aim it with the mouse and hold the button to fire.
+  - The fire staff! I weild it's power!
   staffEmpty:
-  - The staff needs a moment to recharge.
+  - Looks like it needs to recharge
   usedFuel:
-  - Warm again.
-  - The light is back.
+  - Warm again
   upgraded:
-  - It burns brighter!
-  - Much better.
+  - Much better
   cannotUse:
   - I can't use that right now.
   dropped:
@@ -1066,15 +1065,13 @@ MonoBehaviour:
   - My hands are full.
   crafted:
   - That should do it.
-  - Nice. It fits together.
   lowFuel:
   - The light is getting dim...
   - I'm running low on fuel.
   timeLow:
   - I'm running out of time...
-  - I can't feel my fingers. I have to hurry.
   outOfFuel:
-  - Darn! Now I have to use my pickaxe!
+  - Ugh, Now I have to use my pickaxe!
   - Wow thats dark! I guess its pickaxe time.
 --- !u!114 &1026702436
 MonoBehaviour:
@@ -1616,6 +1613,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1675877422}
   - component: {fileID: 1675877421}
+  - component: {fileID: 1675877423}
   m_Layer: 0
   m_Name: MapViewer
   m_TagString: Untagged
@@ -1653,6 +1651,29 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 14
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1675877423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1675877420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: deb9b224de66b4c39b07cb1c4917f8f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  map2:
+    mapImage: {fileID: 0}
+    exitAngles:
+    - 45
+    - 315
+  map3:
+    mapImage: {fileID: 0}
+    exitAngles:
+    - 78
+    - 12
+  forceMap: 0
 --- !u!1 &1810287197
 GameObject:
   m_ObjectHideFlags: 0
