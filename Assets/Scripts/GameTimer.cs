@@ -8,6 +8,19 @@ public class GameTimer : MonoBehaviour
     public float warningSeconds = 60f;
     public float referenceHeight = 540f;
 
+    const string BestKey = "BestEscapeSeconds";
+
+    bool newRecord;
+
+    public static bool HasBest => PlayerPrefs.HasKey(BestKey);
+    public static float BestTime => PlayerPrefs.GetFloat(BestKey);
+
+    public static string FormatTime(float seconds)
+    {
+        int tenths = Mathf.RoundToInt(seconds * 10f);
+        return (tenths / 600) + ":" + ((tenths / 10) % 60).ToString("00") + "." + (tenths % 10);
+    }
+
     public float Remaining { get; private set; }
     public bool Running { get; private set; }
     public bool Lost { get; private set; }
@@ -77,7 +90,18 @@ public class GameTimer : MonoBehaviour
     {
         if (Lost || Won) return;
         Won = true;
+        if (Running) RecordTime();
         EndRun();
+    }
+
+    void RecordTime()
+    {
+        float elapsed = startSeconds - Remaining;
+        if (HasBest && elapsed >= BestTime) return;
+
+        newRecord = true;
+        PlayerPrefs.SetFloat(BestKey, elapsed);
+        PlayerPrefs.Save();
     }
 
     void EndRun()
@@ -116,9 +140,9 @@ public class GameTimer : MonoBehaviour
             DrawEndScreen(width, height, loseHeading, loseMessage, "Try again");
         if (Won)
         {
-            int left = Mathf.CeilToInt(Remaining);
-            string time = (left / 60) + ":" + (left % 60).ToString("00");
-            DrawEndScreen(width, height, "You escaped!", "You made it to the surface with " + time + " to spare.", "Play again");
+            string time = FormatTime(startSeconds - Remaining);
+            DrawEndScreen(width, height, "You escaped!", "You made it to the surface in " + time + ".", "Play again");
+            if (newRecord) DrawNewRecord(width, height);
         }
 
         GUI.matrix = Matrix4x4.identity;
@@ -147,6 +171,20 @@ public class GameTimer : MonoBehaviour
 
         GUI.color = Color.white;
         GUI.Label(pill, text, style);
+    }
+
+    void DrawNewRecord(float width, float height)
+    {
+        GUIStyle style = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = false,
+            clipping = TextClipping.Overflow,
+            fontSize = 34,
+            fontStyle = FontStyle.Bold
+        };
+        style.normal.textColor = new Color(1f, 0.85f, 0.35f, 1f);
+        GUI.Label(new Rect(0f, height * 0.5f - 150f, width, 46f), "New Record!", style);
     }
 
     void DrawEndScreen(float width, float height, string heading, string message, string buttonLabel)

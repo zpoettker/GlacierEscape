@@ -15,9 +15,12 @@ public class MapSelector : MonoBehaviour
 
     public int Chosen { get; private set; }
 
+    static int lastChosen;
+
     void Start()
     {
-        Chosen = forceMap > 0 ? forceMap : Random.Range(1, 4);
+        Chosen = forceMap > 0 ? forceMap : PickMap();
+        lastChosen = Chosen;
         if (Chosen == 1) return;
 
         Layout layout = Chosen == 2 ? map2 : map3;
@@ -26,6 +29,14 @@ public class MapSelector : MonoBehaviour
 
         MapViewer viewer = FindObjectOfType<MapViewer>();
         if (viewer != null && layout.mapImage != null) viewer.mapImage = layout.mapImage;
+    }
+
+    static int PickMap()
+    {
+        if (lastChosen == 0) return Random.Range(1, 4);
+
+        int next = Random.Range(1, 3);
+        return next >= lastChosen ? next + 1 : next;
     }
 
     void MoveExits(float[] angles)

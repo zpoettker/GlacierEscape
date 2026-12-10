@@ -18,6 +18,18 @@ public class HotbarHUD : MonoBehaviour
         if (craftingZone == null) craftingZone = FindObjectOfType<CraftingZone>();
     }
 
+    Snail snail;
+
+    bool NextToWaitingSnail()
+    {
+        if (snail == null) snail = FindObjectOfType<Snail>();
+        if (snail == null || !snail.Waiting) return false;
+
+        Vector3 offset = snail.transform.position - inventory.transform.position;
+        offset.y = 0f;
+        return offset.magnitude <= inventory.pickupRadius;
+    }
+
     string HeldName(Item item)
     {
         int needed = craftingZone != null ? craftingZone.NeededFor(item.type) : 0;
@@ -104,6 +116,18 @@ public class HotbarHUD : MonoBehaviour
             };
             string text = inventory.HasSpace || inventory.Nearby.type == ItemType.Backpack ? "F  pick up" : "Hotbar full";
             GUI.Label(new Rect(width * 0.5f - 160f, height - 100f, 320f, 30f), text, prompt);
+        }
+
+        if (inventory.Nearby == null && NextToWaitingSnail())
+        {
+            GUIStyle blocked = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                wordWrap = false,
+                fontSize = 18,
+                fontStyle = FontStyle.Bold
+            };
+            GUI.Label(new Rect(width * 0.5f - 160f, height - 100f, 320f, 30f), "Cannot pick this up", blocked);
         }
 
         if (craftingZone != null && craftingZone.ReadyName != null)

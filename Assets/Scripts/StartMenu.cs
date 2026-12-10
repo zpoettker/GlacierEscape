@@ -94,6 +94,23 @@ public class StartMenu : MonoBehaviour
             gameObject.AddComponent<Tutorial>();
         }
 
+        GUIStyle score = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = false,
+            clipping = TextClipping.Overflow,
+            fontSize = 22,
+            fontStyle = FontStyle.Bold
+        };
+        score.normal.textColor = new Color(1f, 0.85f, 0.35f, 1f);
+        GUI.Label(new Rect(0f, height * 0.5f + 146f, width, 30f), "HIGHSCORE", score);
+
+        score.fontSize = 18;
+        score.fontStyle = FontStyle.Normal;
+        score.normal.textColor = Color.white;
+        string best = GameTimer.HasBest ? "Fastest escape: " + GameTimer.FormatTime(GameTimer.BestTime) : "No escapes yet";
+        GUI.Label(new Rect(0f, height * 0.5f + 178f, width, 28f), best, score);
+
         GUI.matrix = Matrix4x4.identity;
     }
 

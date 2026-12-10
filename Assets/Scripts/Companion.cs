@@ -9,6 +9,7 @@ public class Companion : MonoBehaviour
     public float moveSpeed = 4.5f;
 
     public bool IsFreed { get; private set; }
+    public bool IsDead { get; private set; }
 
     const float CrumbSpacing = 0.2f;
 
@@ -32,7 +33,7 @@ public class Companion : MonoBehaviour
 
     void Update()
     {
-        if (ice == null || player == null) return;
+        if (IsDead || ice == null || player == null) return;
 
         if (!IsFreed)
         {
@@ -41,6 +42,23 @@ public class Companion : MonoBehaviour
         }
 
         Follow();
+    }
+
+    public void Die()
+    {
+        if (IsDead || !IsFreed) return;
+        IsDead = true;
+        trail.Clear();
+
+        transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 90f);
+        Vector3 scale = transform.localScale;
+        transform.localScale = new Vector3(scale.x * 0.55f, scale.y, scale.z);
+
+        foreach (Renderer part in body)
+            if (part.material.HasProperty("_Color")) part.material.color = new Color(0.45f, 0.5f, 0.62f, 1f);
+
+        PlayerSpeech speech = FindObjectOfType<PlayerSpeech>();
+        if (speech != null) speech.SayCompanionDied();
     }
 
     void Free()

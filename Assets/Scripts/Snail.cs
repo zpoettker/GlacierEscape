@@ -32,6 +32,8 @@ public class Snail : MonoBehaviour
     Vector3 next;
     bool hasNext;
 
+    public bool Waiting => freed && !chasing;
+
     void Start()
     {
         ice = FindObjectOfType<IceGrid>();
@@ -73,9 +75,21 @@ public class Snail : MonoBehaviour
         }
 
         Chase();
+        CheckCompanion();
 
         if (timer != null && Vector2.Distance(Ground(transform.position), Ground(player.transform.position)) <= touchDistance)
             timer.Caught("The snail got you.", "It was slow. It never stopped.");
+    }
+
+    Companion companion;
+
+    void CheckCompanion()
+    {
+        if (companion == null) companion = FindObjectOfType<Companion>();
+        if (companion == null || !companion.IsFreed || companion.IsDead) return;
+
+        if (Vector2.Distance(Ground(transform.position), Ground(companion.transform.position)) <= touchDistance)
+            companion.Die();
     }
 
     void Free()

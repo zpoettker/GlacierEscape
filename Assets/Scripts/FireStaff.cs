@@ -50,6 +50,7 @@ public class FireStaff : MonoBehaviour
     GameObject beamGlow;
     GameObject hitGlow;
     bool madeStaff;
+    bool firingWithKey;
 
     void Awake()
     {
@@ -106,7 +107,11 @@ public class FireStaff : MonoBehaviour
 
     void Update()
     {
+        bool wasEquipped = Equipped;
         Equipped = IsStaffHeld();
+
+        if (Equipped && wasEquipped && Input.GetKeyDown(KeyCode.E)) firingWithKey = true;
+        if (!Equipped || !Input.GetKey(KeyCode.E)) firingWithKey = false;
         if (!Equipped)
         {
             Firing = false;
@@ -120,8 +125,9 @@ public class FireStaff : MonoBehaviour
 
         if (Locked && Fuel >= maxFuel * resumeFraction) Locked = false;
 
-        bool wantsToFire = !MapViewer.IsOpen && Time.timeScale > 0f && Input.GetMouseButton(0);
-        if (wantsToFire && Locked && speech != null && Input.GetMouseButtonDown(0)) speech.SayStaffEmpty();
+        bool wantsToFire = !MapViewer.IsOpen && Time.timeScale > 0f && (Input.GetMouseButton(0) || firingWithKey);
+        bool pressed = Input.GetMouseButtonDown(0) || (firingWithKey && Input.GetKeyDown(KeyCode.E));
+        if (wantsToFire && Locked && speech != null && pressed) speech.SayStaffEmpty();
 
         Firing = wantsToFire && !Locked && Fuel > 0f;
         if (Firing)
