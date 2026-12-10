@@ -136,6 +136,7 @@ public class GameTimer : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
         DrawClock(width);
+        if (!Lost && !Won) DrawExitButton(width);
         if (Lost)
             DrawEndScreen(width, height, loseHeading, loseMessage, "Try again");
         if (Won)
@@ -208,6 +209,14 @@ public class GameTimer : MonoBehaviour
         subtitle.normal.textColor = new Color(1f, 1f, 1f, 0.8f);
         GUI.Label(new Rect(0f, height * 0.5f - 30f, width, 30f), message, subtitle);
 
+        GUIStyle button = BlueButton(20);
+
+        if (GUI.Button(new Rect(width * 0.5f - 110f, height * 0.5f + 30f, 220f, 46f), buttonLabel, button))
+            Restart();
+    }
+
+    GUIStyle BlueButton(int fontSize)
+    {
         if (buttonNormal == null)
         {
             buttonNormal = Solid(new Color(0.18f, 0.44f, 0.84f, 1f));
@@ -217,7 +226,7 @@ public class GameTimer : MonoBehaviour
 
         GUIStyle button = new GUIStyle(GUI.skin.button)
         {
-            fontSize = 20,
+            fontSize = fontSize,
             fontStyle = FontStyle.Bold,
             border = new RectOffset(0, 0, 0, 0)
         };
@@ -227,9 +236,19 @@ public class GameTimer : MonoBehaviour
         button.normal.textColor = Color.white;
         button.hover.textColor = Color.white;
         button.active.textColor = Color.white;
+        return button;
+    }
 
-        if (GUI.Button(new Rect(width * 0.5f - 110f, height * 0.5f + 30f, 220f, 46f), buttonLabel, button))
-            Restart();
+    void DrawExitButton(float width)
+    {
+        if (StartMenu.IsOpen || MapViewer.IsOpen) return;
+        if (FindObjectOfType<Tutorial>() != null) return;
+
+        GUI.color = Color.white;
+        if (!GUI.Button(new Rect(width - 116f, 18f, 96f, 38f), "Exit", BlueButton(18))) return;
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     static Texture2D Solid(Color color)
