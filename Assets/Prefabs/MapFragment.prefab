@@ -28,7 +28,7 @@ Transform:
   m_GameObject: {fileID: 1973463320894641944}
   m_LocalRotation: {x: 0.7010574, y: -0.09229599, z: 0.09229599, w: 0.7010574}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.35, y: 0.25, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -62,7 +62,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 8fbad8c16ea384b8585ffd1d10ba384d, type: 2}
+  - {fileID: 2100000, guid: 596ca38bb17dc4796ae88f87d9506ee4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -98,6 +98,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ice: {fileID: 0}
   ghostMaterial: {fileID: 2100000, guid: 88f6feb2eb02a4af891dcb9ebcf0a9bd, type: 2}
-  ghostPadding: 1.8
+  ghostSize: 1.2
   type: 5
+  displayName: 
   fuelAmount: 30

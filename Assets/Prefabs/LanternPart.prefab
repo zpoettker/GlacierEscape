@@ -28,7 +28,7 @@ Transform:
   m_GameObject: {fileID: 4884841131335023583}
   m_LocalRotation: {x: 0.6532815, y: 0.27059805, z: -0.27059805, w: 0.6532815}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.35, y: 0.35, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -98,6 +98,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ice: {fileID: 0}
   ghostMaterial: {fileID: 2100000, guid: 88f6feb2eb02a4af891dcb9ebcf0a9bd, type: 2}
-  ghostPadding: 1.8
+  ghostSize: 1.2
   type: 1
+  displayName: 
   fuelAmount: 30

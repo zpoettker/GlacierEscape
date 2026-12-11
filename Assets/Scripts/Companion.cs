@@ -50,10 +50,6 @@ public class Companion : MonoBehaviour
         IsDead = true;
         trail.Clear();
 
-        transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 90f);
-        Vector3 scale = transform.localScale;
-        transform.localScale = new Vector3(scale.x * 0.55f, scale.y, scale.z);
-
         foreach (Renderer part in body)
             if (part.material.HasProperty("_Color")) part.material.color = new Color(0.45f, 0.5f, 0.62f, 1f);
 

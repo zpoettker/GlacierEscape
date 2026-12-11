@@ -69,7 +69,7 @@ public class HotbarHUD : MonoBehaviour
             {
                 Rect icon = new Rect(slot.x + 8, slot.y + 8, slot.width - 16, slot.height - 16);
                 GUI.color = item.IconColor;
-                GUI.DrawTexture(icon, item.IconTexture != null ? item.IconTexture : Texture2D.whiteTexture);
+                GUI.DrawTexture(icon, item.IconTexture != null ? item.IconTexture : Texture2D.whiteTexture, ScaleMode.ScaleToFit);
             }
 
             if (!single)
