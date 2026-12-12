@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class Snail : MonoBehaviour
 {
+    public static readonly List<Snail> All = new List<Snail>();
+
     public Material ghostMaterial;
     public float ghostSize = 1.2f;
     [Range(0.01f, 0.5f)] public float speedFraction = 0.08f;
@@ -33,6 +35,16 @@ public class Snail : MonoBehaviour
     bool hasNext;
 
     public bool Waiting => freed && !chasing;
+
+    void OnEnable()
+    {
+        All.Add(this);
+    }
+
+    void OnDisable()
+    {
+        All.Remove(this);
+    }
 
     void Start()
     {

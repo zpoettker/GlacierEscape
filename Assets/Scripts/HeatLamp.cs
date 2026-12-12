@@ -6,18 +6,28 @@ public class HeatLamp : MonoBehaviour
     public float meltCellsPerSecond = 20f;
     public Color glowColor = new Color(1f, 0.55f, 0.15f, 1f);
     public float glowStrength = 0.18f;
+    public Material placedMaterial;
 
     const float TickSeconds = 0.25f;
 
     IceGrid ice;
     GameObject glow;
+    MeshRenderer body;
+    Material carriedMaterial;
     bool placed;
     float tick;
     float budget;
 
+    void Awake()
+    {
+        body = GetComponent<MeshRenderer>();
+        carriedMaterial = body.sharedMaterial;
+    }
+
     public void Place()
     {
         placed = true;
+        if (placedMaterial != null) body.sharedMaterial = placedMaterial;
         tick = 0f;
         budget = 0f;
         if (ice == null) ice = FindObjectOfType<IceGrid>();
@@ -30,6 +40,7 @@ public class HeatLamp : MonoBehaviour
     void OnDisable()
     {
         placed = false;
+        if (body != null) body.sharedMaterial = carriedMaterial;
         if (glow != null) glow.SetActive(false);
     }
 

@@ -119,3 +119,4 @@ MonoBehaviour:
   meltCellsPerSecond: 20
   glowColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   glowStrength: 0.18
+  placedMaterial: {fileID: 2100000, guid: 363673aa8061742d294d6325304491fa, type: 2}

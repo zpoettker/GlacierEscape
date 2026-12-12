@@ -5,10 +5,13 @@ public class WalkAnimator : MonoBehaviour
 {
     public string darkState = "WalkAnimation";
     public string lanternState = "LanternWalk";
+    public string backpackDarkState = "BackpackWalk";
+    public string backpackLanternState = "BackpackLanternWalk";
 
     Animator animator;
     SpriteRenderer sprite;
     PlayerMelter player;
+    Inventory inventory;
     string playing;
 
     void Awake()
@@ -16,6 +19,7 @@ public class WalkAnimator : MonoBehaviour
         animator = GetComponent<Animator>();
         sprite = GetComponent<SpriteRenderer>();
         player = GetComponentInParent<PlayerMelter>();
+        inventory = GetComponentInParent<Inventory>();
     }
 
     void Update()
@@ -26,7 +30,9 @@ public class WalkAnimator : MonoBehaviour
 
         if (walking && x != 0f) sprite.flipX = x < 0f;
 
-        string state = player != null && player.LanternOn ? lanternState : darkState;
+        bool lantern = player != null && player.LanternOn;
+        bool backpack = inventory != null && inventory.Slots != null && inventory.Slots.Length > inventory.startingSlots;
+        string state = backpack ? (lantern ? backpackLanternState : backpackDarkState) : (lantern ? lanternState : darkState);
         animator.speed = walking ? 1f : 0f;
 
         if (!walking || state != playing)

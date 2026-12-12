@@ -18,16 +18,17 @@ public class HotbarHUD : MonoBehaviour
         if (craftingZone == null) craftingZone = FindObjectOfType<CraftingZone>();
     }
 
-    Snail snail;
-
     bool NextToWaitingSnail()
     {
-        if (snail == null) snail = FindObjectOfType<Snail>();
-        if (snail == null || !snail.Waiting) return false;
+        foreach (Snail snail in Snail.All)
+        {
+            if (!snail.Waiting) continue;
 
-        Vector3 offset = snail.transform.position - inventory.transform.position;
-        offset.y = 0f;
-        return offset.magnitude <= inventory.pickupRadius;
+            Vector3 offset = snail.transform.position - inventory.transform.position;
+            offset.y = 0f;
+            if (offset.magnitude <= inventory.pickupRadius) return true;
+        }
+        return false;
     }
 
     string HeldName(Item item)

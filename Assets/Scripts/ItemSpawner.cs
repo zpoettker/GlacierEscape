@@ -27,6 +27,7 @@ public class ItemSpawner : MonoBehaviour
     public GameObject heatLampPrefab;
     public int heatLampCount = 10;
     public GameObject snailPrefab;
+    public int snailCount = 1;
     public float snailNearest = 2.5f;
     public float snailFarthest = 5f;
 
@@ -43,7 +44,7 @@ public class ItemSpawner : MonoBehaviour
 
         SpawnNearStart(backpackPrefab, backpackMinDistance, backpackMaxDistance, placed, y);
         SpawnNearStart(companionPrefab, companionMinDistance, companionMaxDistance, placed, y);
-        SpawnNearStart(snailPrefab, snailNearest, snailFarthest, placed, y);
+        for (int n = 0; n < snailCount; n++) SpawnNearStart(snailPrefab, snailNearest, snailFarthest, placed, y);
         SpawnAcrossMap(heatLampPrefab, heatLampCount, placed, y);
 
         foreach (Entry entry in entries)

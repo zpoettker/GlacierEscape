@@ -1155,6 +1155,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   darkState: WalkAnimation
   lanternState: LanternWalk
+  backpackDarkState: BackpackWalk
+  backpackLanternState: BackpackLanternWalk
 --- !u!95 &1088975330
 Animator:
   serializedVersion: 5
@@ -1788,12 +1790,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   map2:
-    mapImage: {fileID: 0}
+    mapImage: {fileID: 2800000, guid: 77ae306207a6f43d6ba8f2502660164d, type: 3}
     exitAngles:
     - 45
     - 315
   map3:
-    mapImage: {fileID: 0}
+    mapImage: {fileID: 2800000, guid: d985956dcda1f414392cab45a76dcdb2, type: 3}
     exitAngles:
     - 78
     - 12
@@ -1920,6 +1922,7 @@ MonoBehaviour:
   heatLampPrefab: {fileID: 5495448871882072233, guid: 6a20c35f359b4fc3af0eba6d1bdcc634, type: 3}
   heatLampCount: 2
   snailPrefab: {fileID: 1000001, guid: 6e4a90bb08cd407f986cb5b2f23e7e67, type: 3}
+  snailCount: 2
   snailNearest: 2.5
   snailFarthest: 5
 --- !u!4 &1902678220

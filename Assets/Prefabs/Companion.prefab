@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 1000001}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2000002}
@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ghostMaterial: {fileID: 2100000, guid: 88f6feb2eb02a4af891dcb9ebcf0a9bd, type: 2}
   ghostSize: 1.2
-  followDistance: 1.5
+  followDistance: 1
   moveSpeed: 4.5
 --- !u!1 &2000001
 GameObject:
